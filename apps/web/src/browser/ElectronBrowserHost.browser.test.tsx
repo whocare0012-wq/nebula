@@ -58,7 +58,9 @@ import {
 } from "~/hooks/useSettings";
 import { reconcilePreviewServerSessions, resetPreviewStateForTests } from "~/previewStateStore";
 import { AppAtomRegistryProvider } from "~/rpc/atomRegistry";
+import { acquireBrowserSurfaceActivity, useBrowserSurfaceStore } from "./browserSurfaceStore";
 import { ElectronBrowserHost } from "./ElectronBrowserHost";
+import { previewRuntimeTabId } from "./previewRuntimeTabId";
 
 const threadRef = scopeThreadRef(
   EnvironmentId.make("host-webview-order"),
@@ -88,6 +90,7 @@ function setup(): Disposable {
   });
   return {
     [Symbol.dispose]() {
+      useBrowserSurfaceStore.setState({ activityByTabId: {}, byTabId: {} });
       resetPreviewStateForTests();
       __resetClientSettingsPersistenceForTests();
     },
@@ -160,5 +163,56 @@ describe("ElectronBrowserHost", () => {
     const after = webviews();
     expect(after).toHaveLength(2);
     expect(after.every((node, index) => node.isSameNode(before[index]!))).toBe(true);
+  });
+
+  it("keeps capture-active background webviews behind sidebar-inset and out of the sidebar", async () => {
+    using _state = setup();
+    reconcilePreviewServerSessions(threadRef, {
+      sessions: [snapshot("tab_bg", "2026-01-01T00:00:01.000Z")],
+      serverEpoch: "server-a",
+      revision: 1,
+    });
+
+    await using stack = new AsyncDisposableStack();
+    const screen = stack.use(
+      await render(
+        <AppAtomRegistryProvider>
+          <div style={{ position: "fixed", inset: 0, display: "flex" }}>
+            <div data-slot="sidebar-gap" style={{ width: 280, flexShrink: 0 }} />
+            <main data-slot="sidebar-inset" style={{ flex: 1, minWidth: 0 }} />
+          </div>
+          <ElectronBrowserHost />
+        </AppAtomRegistryProvider>,
+      ),
+    );
+    stack.defer(async () => {
+      using _timers = fakeTimers();
+      await screen.unmount();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(() => ensureClientSettingsHydrated());
+
+    const runtimeTabId = previewRuntimeTabId(threadRef, "server-a", "tab_bg");
+    const wrapper = screen.container.querySelector<HTMLElement>(
+      `[data-preview-viewport="${CSS.escape(runtimeTabId)}"]`,
+    )!;
+    expect(wrapper.style.left).toBe("-100000px");
+
+    let releaseActivity!: () => void;
+    await act(async () => {
+      releaseActivity = acquireBrowserSurfaceActivity(runtimeTabId);
+    });
+    stack.defer(() => releaseActivity());
+
+    const inset = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-inset"]')!;
+    const insetRect = inset.getBoundingClientRect();
+    expect(Number.parseFloat(wrapper.style.left)).toBeGreaterThanOrEqual(Math.ceil(insetRect.x));
+    expect(Number.parseFloat(wrapper.style.left)).toBe(280);
+
+    const gap = screen.container.querySelector<HTMLElement>('[data-slot="sidebar-gap"]')!;
+    gap.style.width = "340px";
+    await vi.waitFor(() => {
+      expect(Number.parseFloat(wrapper.style.left)).toBe(340);
+    });
   });
 });

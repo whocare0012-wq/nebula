@@ -33,6 +33,7 @@ import { resolveHostedBrowserWebviewWrapperStyle } from "./hostedBrowserWebviewS
 import { usePreviewWebviewConfig } from "./previewWebviewConfigState";
 import { useBrowserLayoutZoomFactor } from "./useBrowserLayoutZoomFactor";
 import { useBrowserViewportResize } from "./useBrowserViewportResize";
+import { useHiddenBrowserBackdropBounds } from "./useHiddenBrowserBackdropBounds";
 import {
   INITIAL_WEBVIEW_CRASH_RECOVERY_STATE,
   planWebviewCrashRecovery,
@@ -247,6 +248,8 @@ export function HostedBrowserWebview(props: {
   };
   const content = presentation.content;
   const windowSize = useViewportSize();
+  const renderingActive = active || backgroundActivity || pictureInPicture || recordingActive;
+  const hiddenBounds = useHiddenBrowserBackdropBounds(windowSize, renderingActive && !active);
   const { width: hiddenWidth, height: hiddenHeight } = resolveHiddenBrowserViewportSize({
     setting: viewport,
     zoomFactor: layoutZoomFactor,
@@ -348,14 +351,14 @@ export function HostedBrowserWebview(props: {
     else void previewBridge?.goForward(runtimeTabId);
   };
 
-  const renderingActive = active || backgroundActivity || pictureInPicture || recordingActive;
-  // Electron clips a guest's native surface at the window edge, so a hidden guest draws scaled to fit.
+  // Electron clips a guest's native surface at the window edge, so a hidden guest draws scaled to fit
+  // inside the opaque backdrop region where `resolveHostedBrowserWebviewWrapperStyle` parks it.
   const fitScale =
     active && lastRect
       ? 1
       : resolveHiddenBrowserViewportFitScale(
           { width: hiddenWidth, height: hiddenHeight },
-          windowSize,
+          hiddenBounds,
         );
   const viewportScale = layout.viewportScale * fitScale;
   const viewportTransform = resolveBrowserViewportTransform(viewportScale, fullDetail);
@@ -368,6 +371,7 @@ export function HostedBrowserWebview(props: {
     zIndex: presentation.zIndex,
     rect: lastRect,
     hiddenSize: { width: hiddenWidth, height: hiddenHeight },
+    hiddenBounds,
   });
 
   return (
