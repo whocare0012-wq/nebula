@@ -24,25 +24,25 @@ it("excludes Antigravity shared buckets from minimum and forecast using usage_li
       checkedAt: new Date(now).toISOString(),
       windows: [
         {
-          id: "gemini-weekly",
+          id: "antigravity-gemini-weekly",
           kind: "weekly",
-          label: "Gemini · Weekly",
+          label: "Gemini Models · Weekly",
           usedPercent: 3,
           windowDurationMins: 10080,
           resetsAt: new Date(now + 3 * 86400000).toISOString(),
         },
         {
-          id: "gemini-5h",
+          id: "antigravity-gemini-5h",
           kind: "session",
-          label: "Gemini · 5-hour",
+          label: "Gemini Models · 5-hour",
           usedPercent: 1,
           windowDurationMins: 300,
           resetsAt: new Date(now + 2 * 3600000).toISOString(),
         },
         {
-          id: "3p-weekly",
+          id: "antigravity-3p-weekly",
           kind: "weekly",
-          label: "Claude & GPT (shared) · Weekly",
+          label: "Claude and GPT models · Weekly",
           usedPercent: 100,
           windowDurationMins: 10080,
           resetsAt: new Date(now + 3 * 86400000).toISOString(),
@@ -52,7 +52,7 @@ it("excludes Antigravity shared buckets from minimum and forecast using usage_li
   };
   const pool = collectLimitPools([account], now)[0]!;
   const usable = t3LimitWindows(pool);
-  expect(usable.map((w) => w.id)).toEqual(["gemini-5h", "gemini-weekly"]);
+  expect(usable.map((w) => w.id)).toEqual(["antigravity-gemini-5h", "antigravity-gemini-weekly"]);
   expect(Math.min(...usable.map((w) => w.remainingPercent))).toBe(97);
   expect(
     quotaForecastState(

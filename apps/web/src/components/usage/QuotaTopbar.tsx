@@ -37,6 +37,7 @@ import {
   QuotaPreferencesSchema,
   antigravityUsageRefreshTargets,
   createQuotaAccountsSelector,
+  quotaAccountWindows,
   quotaPins,
   quotaShownIds,
   quotaModelFor,
@@ -526,7 +527,8 @@ export function QuotaTopbarView({
                   {[...selected, ...accounts.filter((a) => !pins.includes(a.id))].map((account) => {
                     const checked = pins.includes(account.id),
                       index = pins.indexOf(account.id),
-                      window = quotaWindow(account, preferences, quotaModelFor(account, current));
+                      window = quotaWindow(account, preferences, quotaModelFor(account, current)),
+                      accountWindows = quotaAccountWindows(account);
                     return (
                       <div className={styles["quota-pick"]} key={account.id}>
                         <Checkbox
@@ -546,7 +548,7 @@ export function QuotaTopbarView({
                               </small>
                             </span>
                           </label>
-                          {checked && account.limits?.windows.length ? (
+                          {checked && accountWindows.length ? (
                             <UsageSegments
                               aria-label={
                                 copy("Quota window ") + account.title + " · " + account.alias
@@ -559,7 +561,7 @@ export function QuotaTopbarView({
                                   });
                               }}
                             >
-                              {account.limits.windows.map((w) => (
+                              {accountWindows.map((w) => (
                                 <Toggle
                                   key={`${w.kind}:${w.id}`}
                                   value={`${w.kind}:${w.id}`}
@@ -651,14 +653,8 @@ export function QuotaTopbarView({
                         quotaModelFor(account, current),
                       ),
                       status = quotaState(account, window, now);
-                    const windows =
-                      account.limits?.unavailable?.reason === "unsupported"
-                        ? []
-                        : account.limits?.windows.length
-                          ? account.limits.windows
-                          : window
-                            ? [window]
-                            : [];
+                    const accountWindows = quotaAccountWindows(account);
+                    const windows = accountWindows.length ? accountWindows : window ? [window] : [];
                     const showRows = status.state !== "unknown" && windows.length > 0;
                     const note = !account.connected
                       ? copy("Offline · showing cached data")

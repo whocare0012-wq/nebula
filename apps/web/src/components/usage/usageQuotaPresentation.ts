@@ -61,9 +61,11 @@ export function quotaPlanLabel(plan: string) {
     .replace(/ChatGPT Pro (\d+) Subscription/gi, copy("ChatGPT Pro $1 Subscription"));
 }
 
+export const isAntigravityGeminiWindow = (id: string) => /^(?:antigravity-)?gemini-/.test(id);
+
 /** Antigravity only exposes Gemini to T3. Keep the shared third-party bucket informational. */
 export function t3LimitWindows(pool: LimitPool) {
   return displayLimitWindows(pool).filter(
-    (w) => pool.driver !== "antigravity" || w.id.startsWith("gemini-"),
+    (w) => pool.driver !== "antigravity" || isAntigravityGeminiWindow(w.id),
   );
 }

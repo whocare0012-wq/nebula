@@ -16,6 +16,7 @@ import { type QuotaTone, windowTone, worstTone } from "./limitsHealthModel";
 import { UsageCount } from "./UsageMotion";
 import { UsageDetailsSheet } from "./UsageDetailsSheet";
 import {
+  isAntigravityGeminiWindow,
   quotaForecast,
   quotaForecastState,
   quotaReadingLabel,
@@ -133,7 +134,7 @@ export function UsageLimitRings({
   const shared =
     pool.driver === "antigravity"
       ? windows
-          .filter((w) => !w.id.startsWith("gemini-"))
+          .filter((w) => !isAntigravityGeminiWindow(w.id))
           .toSorted((a, b) => a.remainingPercent - b.remainingPercent)[0]
       : undefined;
   const visibleRows =
@@ -207,7 +208,7 @@ export function UsageLimitRings({
   // V14: a compact card shows at most two windows that T3 actually uses; the rest (e.g.
   // Antigravity's Claude/GPT-OSS pool) stay in the details sheet, counted in the footer.
   const cardRows = visibleRows
-    .filter((w) => !(pool.driver === "antigravity" && !w.id.startsWith("gemini-")))
+    .filter((w) => !(pool.driver === "antigravity" && !isAntigravityGeminiWindow(w.id)))
     .slice(0, 2);
   const hiddenRows = visibleRows.length - cardRows.length;
   const verdict = (() => {
@@ -334,7 +335,8 @@ export function UsageLimitRings({
               <div data-lv9="v13-rows" data-usage-limit-windows>
                 {cardRows.map((w) => {
                   const pct = Math.round(w.remainingPercent);
-                  const isUnused = pool.driver === "antigravity" && !w.id.startsWith("gemini-");
+                  const isUnused =
+                    pool.driver === "antigravity" && !isAntigravityGeminiWindow(w.id);
                   const memberWindow = w.members[0]?.window;
                   const winForecast =
                     memberWindow && !staleLabel && !isUnused
@@ -535,7 +537,7 @@ export function UsageLimitRings({
               className="usage-analysis-panel"
               key={`${member.account.key}:${member.window.kind}:${member.window.id}`}
             >
-              {pool.driver === "antigravity" && !group.id.startsWith("gemini-") ? (
+              {pool.driver === "antigravity" && !isAntigravityGeminiWindow(group.id) ? (
                 <div data-t3-unused className="text-muted-foreground">
                   <h3>{text("Claude/GPT-OSS shared")}</h3>
                   <p>

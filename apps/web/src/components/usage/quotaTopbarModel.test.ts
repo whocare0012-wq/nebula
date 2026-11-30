@@ -9,6 +9,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   antigravityUsageRefreshTargets,
   DEFAULT_QUOTA_PREFERENCES,
+  quotaAccountWindows,
   quotaAccounts,
   createQuotaAccountsSelector,
   quotaModelFor,
@@ -171,6 +172,26 @@ describe("quota topbar data", () => {
       expect(pick("gemini-3-pro")).toBe("gemini-weekly");
       expect(pick("claude-sonnet-4-5")).toBe("3p-weekly");
       expect(pick("gpt-oss-120b")).toBe("3p-weekly");
+
+      const cli = antigravity([
+        window("antigravity-3p-5h", "session", 0),
+        window("antigravity-gemini-5h", "session", 0),
+        window("antigravity-3p-weekly", "weekly", 0),
+        window("antigravity-gemini-weekly", "weekly", 38),
+      ]);
+      expect(quotaWindow(cli, DEFAULT_QUOTA_PREFERENCES)?.id).toBe("antigravity-gemini-weekly");
+      expect(quotaWindow(cli, DEFAULT_QUOTA_PREFERENCES, "gemini-4-carbon")?.id).toBe(
+        "antigravity-gemini-weekly",
+      );
+      expect(quotaWindow(cli, DEFAULT_QUOTA_PREFERENCES, "claude-sonnet-4-6")?.id).toBe(
+        "antigravity-3p-weekly",
+      );
+      expect(quotaAccountWindows(cli).map((w) => w.id)).toEqual([
+        "antigravity-gemini-5h",
+        "antigravity-gemini-weekly",
+        "antigravity-3p-5h",
+        "antigravity-3p-weekly",
+      ]);
     });
 
     it("reads older window ids and keeps a window the user chose", () => {

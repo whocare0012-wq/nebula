@@ -114,6 +114,27 @@ export function quotaModelFor(account: QuotaAccount, current: QuotaCurrent | nul
     : undefined;
 }
 
+const ANTIGRAVITY_THIRD_PARTY_WINDOW = /^(?:antigravity-)?(?:3p|claude|gpt)-/;
+const ANTIGRAVITY_GEMINI_WINDOW = /^(?:antigravity-)?gemini-(?!argon-|carbon-)/;
+const ANTIGRAVITY_ANY_GEMINI_WINDOW = /^(?:antigravity-)?gemini-/;
+
+function antigravityWindowRank(window: ServerProviderUsageWindow): number {
+  if (ANTIGRAVITY_ANY_GEMINI_WINDOW.test(window.id) || /^gemini\b/i.test(window.label)) return 0;
+  if (ANTIGRAVITY_THIRD_PARTY_WINDOW.test(window.id) || /^(?:claude|gpt)\b/i.test(window.label))
+    return 2;
+  return 1;
+}
+
+export function quotaAccountWindows(
+  account: Pick<QuotaAccount, "driver" | "limits">,
+): readonly ServerProviderUsageWindow[] {
+  if (account.limits?.unavailable?.reason === "unsupported") return [];
+  const windows = account.limits?.windows ?? [];
+  return account.driver === "antigravity"
+    ? windows.toSorted((a, b) => antigravityWindowRank(a) - antigravityWindowRank(b))
+    : windows;
+}
+
 // Antigravity meters Gemini apart from Claude and GPT, which share one ("3p") quota. Gemini
 // comes first: the shared window does not move while Gemini runs.
 function antigravityWindows(
@@ -122,9 +143,14 @@ function antigravityWindows(
 ): readonly ServerProviderUsageWindow[] {
   const thirdParty = /^(claude|gpt)/i.test(model ?? "");
   const family = windows.filter((w) =>
-    thirdParty ? /^(3p|claude|gpt)-/.test(w.id) : /^gemini-(?!argon-|carbon-)/.test(w.id),
+    thirdParty ? ANTIGRAVITY_THIRD_PARTY_WINDOW.test(w.id) : ANTIGRAVITY_GEMINI_WINDOW.test(w.id),
   );
-  return family.length ? family : windows;
+  if (family.length) return family;
+  if (!thirdParty) {
+    const anyGemini = windows.filter((w) => ANTIGRAVITY_ANY_GEMINI_WINDOW.test(w.id));
+    if (anyGemini.length) return anyGemini;
+  }
+  return windows;
 }
 
 export function quotaWindow(
@@ -135,7 +161,7 @@ export function quotaWindow(
   if (account.limits?.unavailable?.reason === "unsupported") return null;
   const wanted = preferences.windows[account.id];
   if (wanted) return account.limits?.windows.find((w) => `${w.kind}:${w.id}` === wanted) ?? null;
-  const all = account.limits?.windows ?? [];
+  const all = quotaAccountWindows(account);
   const windows = account.driver === "antigravity" ? antigravityWindows(all, model) : all;
   return windows.find((w) => w.kind === "weekly") ?? windows[0] ?? null;
 }
