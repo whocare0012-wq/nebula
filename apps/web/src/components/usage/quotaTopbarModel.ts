@@ -217,6 +217,50 @@ export function createQuotaAccountsSelector() {
   };
 }
 
+/** The label the server gives a link that asks the user to verify an account with its provider. */
+export const VERIFY_ACCOUNT_LABEL = "Verify account";
+export interface QuotaVerifyLink {
+  readonly key: string;
+  readonly name: string;
+  readonly message: string | undefined;
+  readonly url: string;
+}
+
+/** Accounts whose provider refuses them until verified; they have no quota row to show it on. */
+export function createQuotaVerifyLinksSelector() {
+  let previousInputs: readonly unknown[] | undefined;
+  let previous: readonly QuotaVerifyLink[] = [];
+  return (presentations: Parameters<typeof quotaAccounts>[0]): readonly QuotaVerifyLink[] => {
+    const providers = [...presentations].flatMap(([id, p]) =>
+      (p.serverConfig?.providers ?? [])
+        .filter((provider) => provider.enabled && provider.usageLimits?.externalUsage)
+        .map((provider) => [id, provider] as const),
+    );
+    const inputs = providers.flatMap(([id, provider]) => [id, provider.usageLimits]);
+    if (
+      previousInputs?.length === inputs.length &&
+      inputs.every((value, i) => value === previousInputs![i])
+    )
+      return previous;
+    previousInputs = inputs;
+    previous = providers.flatMap(([id, provider]) => {
+      const limits = provider.usageLimits;
+      const link = limits?.externalUsage;
+      return link?.label === VERIFY_ACCOUNT_LABEL && limits?.windows.length === 0
+        ? [
+            {
+              key: `${id}:${provider.instanceId}`,
+              name: provider.displayName?.trim() || provider.instanceId,
+              message: limits.unavailable?.message,
+              url: link.url,
+            },
+          ]
+        : [];
+    });
+    return previous;
+  };
+}
+
 /**
  * Antigravity limits come only from agy's own /usage, which needs agy started, so only a manual
  * refresh asks signed-in accounts for them. The server decides per account whether it may.

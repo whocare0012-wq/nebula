@@ -12,6 +12,7 @@ import {
   quotaAccountWindows,
   quotaAccounts,
   createQuotaAccountsSelector,
+  createQuotaVerifyLinksSelector,
   quotaModelFor,
   quotaPins,
   quotaShownIds,
@@ -414,4 +415,26 @@ it("asks only enabled, signed-in Antigravity accounts for their limits", () => {
       antigravity("not-installed", { installed: false }),
     ]),
   ).toEqual(["signed-in"]);
+});
+
+it("lists accounts the provider wants verified, with no quota row for them", () => {
+  const url = "https://accounts.google.com/v3/signin/continue?plt=abc";
+  const refused = provider({
+    instanceId: ProviderInstanceId.make("wassily"),
+    driver: ProviderDriverKind.make("antigravity"),
+    displayName: "wassily",
+    usageLimits: {
+      checkedAt: new Date(now).toISOString(),
+      windows: [],
+      unavailable: { reason: "probeFailed", message: "Verify first." },
+      externalUsage: { label: "Verify account", url },
+    },
+  });
+  const presentations = present([provider(), refused]);
+  const select = createQuotaVerifyLinksSelector();
+  const links = select(presentations);
+  expect(links).toEqual([{ key: "env:wassily", name: "wassily", message: "Verify first.", url }]);
+  expect(select(present([provider(), refused]))).toBe(links);
+  expect(quotaAccounts(presentations).map((account) => account.alias)).not.toContain("wassily");
+  expect(select(present([provider(), { ...refused, enabled: false }]))).toEqual([]);
 });

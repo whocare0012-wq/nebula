@@ -46,6 +46,8 @@ const withoutUsageLimits = ({ usageLimits: _dropped, ...draft }: ServerProviderD
 const MAX_WORKSPACE_SNAPSHOTS = 32;
 const HEALTH_CHECK_TIMEOUT_MS = 90_000;
 const SIGN_IN_MESSAGE = "Sign in with Google to use Antigravity.";
+const ANTIGRAVITY_INELIGIBLE_MESSAGE =
+  "Google needs this account verified before it can use Antigravity.";
 const AUTH_UNCHECKED_MESSAGE =
   "Antigravity is installed. Google account access is not checked yet.";
 
@@ -521,9 +523,32 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
     yield* managed.applyUsageLimits({ ...input, complete: true });
   });
 
+  // Google answers instead of agy when it wants the account verified; say so in place of limits.
+  const onUsageIneligible = Effect.fn("AntigravityProvider.onUsageIneligible")(function* (input: {
+    readonly checkedAt: string;
+    readonly verifyUrl?: string;
+  }) {
+    if (!settings.enabled) return;
+    const unavailable = {
+      unavailable: { reason: "probeFailed", message: ANTIGRAVITY_INELIGIBLE_MESSAGE },
+      ...(input.verifyUrl
+        ? { externalUsage: { label: "Verify account", url: input.verifyUrl } }
+        : {}),
+    } as const;
+    yield* SubscriptionRef.update(metadata, (state) => ({
+      ...state,
+      draft: {
+        ...state.draft,
+        usageLimits: { checkedAt: input.checkedAt, windows: [], ...unavailable },
+      },
+    }));
+    yield* managed.applyUsageLimits({ checkedAt: input.checkedAt, windows: [], unavailable });
+  });
+
   return {
     snapshot: { ...managed, getSnapshot },
     onUsageChecked,
+    onUsageIneligible,
     onSessionStarted,
     onConfigOptionsUpdated,
     onAvailableCommands,

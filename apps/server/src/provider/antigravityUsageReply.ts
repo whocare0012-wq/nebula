@@ -122,6 +122,33 @@ const CliUsage = Schema.Struct({
 });
 const decodeCliUsage = Schema.decodeUnknownOption(Schema.fromJsonString(CliUsage));
 
+const CliFailure = Schema.Struct({ status: Schema.Literal("ERROR"), error: Schema.String });
+const decodeCliFailure = Schema.decodeUnknownOption(Schema.fromJsonString(CliFailure));
+
+function lastJsonLine(stdout: string) {
+  return stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .findLast((line) => line.startsWith("{"));
+}
+
+/**
+ * Google refuses an account it wants verified with "Eligibility check failed: ... not eligible
+ * for Antigravity", and a link to verify it. Only a Google accounts link is passed on.
+ */
+export function parseAntigravityCliIneligible(
+  stdout: string,
+): { readonly verifyUrl?: string } | undefined {
+  const json = lastJsonLine(stdout);
+  const failure = json === undefined ? undefined : Option.getOrUndefined(decodeCliFailure(json));
+  if (!failure || !/not eligible for Antigravity/i.test(failure.error)) return undefined;
+  const link = failure.error.match(/https:\/\/[^\s"'<>]+/)?.[0];
+  const url = link === undefined ? undefined : URL.parse(link);
+  return url?.protocol === "https:" && url.hostname === "accounts.google.com"
+    ? { verifyUrl: url.href }
+    : {};
+}
+
 const CLI_WINDOWS: Record<
   string,
   Pick<ServerProviderUsageWindow, "kind" | "windowDurationMins">
@@ -139,10 +166,7 @@ export function parseAntigravityCliUsage(
   stdout: string,
   modelSlugs: ReadonlyArray<string>,
 ): ServerProviderUsageWindow[] | undefined {
-  const json = stdout
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .findLast((line) => line.startsWith("{"));
+  const json = lastJsonLine(stdout);
   const output = json === undefined ? undefined : Option.getOrUndefined(decodeCliUsage(json));
   if (
     output?.command?.name !== "usage" ||

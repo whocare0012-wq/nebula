@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { parseAntigravityCliUsage, parseAntigravityUsageReply } from "./antigravityUsageReply.ts";
+import {
+  parseAntigravityCliIneligible,
+  parseAntigravityCliUsage,
+  parseAntigravityUsageReply,
+} from "./antigravityUsageReply.ts";
 
 const MODELS = ["gemini-3.1-pro", "gemini-3-flash", "claude-sonnet-4-6", "gpt-oss-120b"];
 
@@ -155,5 +159,43 @@ describe("parseAntigravityCliUsage", () => {
     const turn = JSON.stringify({ status: "SUCCESS", response: "What should I do?", num_turns: 1 });
     expect(parseAntigravityCliUsage(turn, MODELS)).toBeUndefined();
     expect(parseAntigravityCliUsage("AGY_ERROR: timeout", MODELS)).toBeUndefined();
+  });
+});
+
+describe("parseAntigravityCliIneligible", () => {
+  const refusal = (link: string) =>
+    JSON.stringify({
+      conversation_id: "",
+      status: "ERROR",
+      response: "",
+      error: `Eligibility check failed: Your current account is not eligible for Antigravity. Verify your account to continue.
+
+Alternatively, try signing in with another personal Google account.
+
+Please verify your account in your browser to continue:
+${link}`,
+    });
+
+  it("reads Google's refusal and its verification link", () => {
+    const link = "https://accounts.google.com/v3/signin/continue?plt=abc&flowName=x";
+    expect(parseAntigravityCliUsage(refusal(link), MODELS)).toBeUndefined();
+    expect(parseAntigravityCliIneligible(refusal(link))).toEqual({ verifyUrl: link });
+  });
+
+  it("passes on only a Google accounts link", () => {
+    expect(parseAntigravityCliIneligible(refusal("https://example.com/verify"))).toEqual({});
+    expect(
+      parseAntigravityCliIneligible(refusal("https://accounts.google.com.evil.test/x")),
+    ).toEqual({});
+  });
+
+  it("ignores other failures and successful replies", () => {
+    const other = JSON.stringify({ status: "ERROR", error: "Request timed out" });
+    expect(parseAntigravityCliIneligible(other)).toBeUndefined();
+    expect(
+      parseAntigravityCliIneligible(
+        JSON.stringify({ status: "SUCCESS", command: { name: "usage" } }),
+      ),
+    ).toBeUndefined();
   });
 });

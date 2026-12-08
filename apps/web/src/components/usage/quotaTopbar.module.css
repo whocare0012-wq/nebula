@@ -309,6 +309,25 @@
   color: var(--muted-foreground);
   font-size: 13px;
 }
+.quota-verify {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warning-surface);
+  font-size: 12px;
+}
+.quota-verify p {
+  flex: 1;
+  min-width: 0;
+  color: var(--warning-foreground);
+}
+.quota-verify strong {
+  margin-inline-end: 6px;
+  color: var(--foreground);
+}
 .quota-feedback {
   padding-top: 12px;
   color: var(--warning-foreground);

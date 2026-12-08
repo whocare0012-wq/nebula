@@ -72,7 +72,11 @@ import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeL
 import { ProviderDriverError } from "../Errors.ts";
 import { makeAntigravityProvider } from "../AntigravityProvider.ts";
 import { AntigravityCliUsageError, runAntigravityCliUsage } from "../antigravityCliUsage.ts";
-import { parseAntigravityCliUsage, parseAntigravityUsageReply } from "../antigravityUsageReply.ts";
+import {
+  parseAntigravityCliIneligible,
+  parseAntigravityCliUsage,
+  parseAntigravityUsageReply,
+} from "../antigravityUsageReply.ts";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
 import {
@@ -718,6 +722,13 @@ export const AntigravityDriver: ProviderDriver<
         snapshot.models.map((model) => model.slug),
       );
       if (windows === undefined) {
+        const ineligible = parseAntigravityCliIneligible(stdout);
+        if (ineligible) {
+          return yield* provider.onUsageIneligible({
+            checkedAt: DateTime.formatIso(yield* DateTime.now),
+            ...ineligible,
+          });
+        }
         yield* Effect.logWarning("agy did not answer /usage as a command.", {
           output: stdout.slice(0, 500),
         });

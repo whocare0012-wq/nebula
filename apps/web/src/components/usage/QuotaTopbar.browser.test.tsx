@@ -13,6 +13,7 @@ import {
   QuotaPreferencesSchema,
   type QuotaAccount,
   type QuotaPreferences,
+  type QuotaVerifyLink,
 } from "./quotaTopbarModel";
 
 const now = Date.parse("2026-10-24T12:00:00Z");
@@ -54,10 +55,12 @@ function Harness({
   refresh = noop,
   usage = noop,
   fresh = accounts,
+  verifyLinks = [],
 }: {
   readonly refresh?: (automatic: boolean) => void;
   readonly usage?: () => void;
   readonly fresh?: readonly QuotaAccount[];
+  readonly verifyLinks?: readonly QuotaVerifyLink[];
 }) {
   const [prefs, set] = useState(DEFAULT_QUOTA_PREFERENCES);
   return (
@@ -69,6 +72,7 @@ function Harness({
         onPreferences={set}
         onRefresh={refresh}
         onUsage={usage}
+        verifyLinks={verifyLinks}
       />
     </div>
   );
@@ -152,6 +156,24 @@ describe("quota topbar interactions", () => {
       .toBeVisible();
     expect(screen.container.querySelector('[data-quota-id="0"]')?.textContent).toContain("5h");
     expect(screen.container.querySelector('[data-quota-id="1"]')?.textContent).toContain("wk");
+  });
+  it("names an account its provider wants verified, with the link to do it", async () => {
+    await page.viewport(1440, 900);
+    const verifyLinks = [
+      {
+        key: "env:wassily",
+        name: "wassily",
+        message: "Google needs this account verified before it can use Antigravity.",
+        url: "https://accounts.google.com/v3/signin/continue?plt=abc",
+      },
+    ];
+    await using screen = await render(<Harness verifyLinks={verifyLinks} />);
+    await screen.getByRole("button", { name: "View quotas" }).click();
+    const notice = page.getByRole("alert");
+    await expect.element(notice.getByRole("button", { name: "Verify account" })).toBeVisible();
+    expect(notice.element().textContent).toContain(
+      "wassilyGoogle needs this account verified before it can use Antigravity.",
+    );
   });
   it("grows the panel out of the chip that opened it", async () => {
     await page.viewport(1440, 900);

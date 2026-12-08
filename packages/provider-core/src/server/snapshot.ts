@@ -1,6 +1,7 @@
 import type {
   ProviderUsageLimitsUpdate,
   ServerProvider,
+  ServerProviderUsageLimits,
   ServerSettingsError,
 } from "@t3tools/contracts";
 import type * as Effect from "effect/Effect";
@@ -18,6 +19,8 @@ export type ProviderUsageLimitsReport = ProviderUsageLimitsUpdate & {
    * headers), so they are authoritative even when the account's usage probe keeps failing.
    */
   readonly verified?: boolean;
+  /** The account answered but has no limits to read; replaces any windows it had. */
+  readonly unavailable?: Pick<ServerProviderUsageLimits, "unavailable" | "externalUsage">;
 };
 
 export interface ManagedServerProvider {

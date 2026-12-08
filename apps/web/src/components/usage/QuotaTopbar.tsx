@@ -9,6 +9,7 @@ import {
   ArrowLeftIcon,
   ArrowUpIcon,
   ChevronDownIcon,
+  ExternalLinkIcon,
   GaugeIcon,
   RefreshCwIcon,
   SlidersHorizontalIcon,
@@ -36,7 +37,9 @@ import {
   QUOTA_PREFERENCES_KEY,
   QuotaPreferencesSchema,
   antigravityUsageRefreshTargets,
+  VERIFY_ACCOUNT_LABEL,
   createQuotaAccountsSelector,
+  createQuotaVerifyLinksSelector,
   quotaAccountWindows,
   quotaPins,
   quotaShownIds,
@@ -46,7 +49,9 @@ import {
   type QuotaAccount,
   type QuotaCurrent,
   type QuotaPreferences,
+  type QuotaVerifyLink,
 } from "./quotaTopbarModel";
+import { ensureLocalApi } from "../../localApi";
 import styles from "./quotaTopbar.module.css";
 import { quotaPlanLabel, quotaWindowLabel } from "./usageQuotaPresentation";
 
@@ -202,6 +207,7 @@ export function QuotaTopbarView({
   onUsage,
   onOpenChange,
   current = null,
+  verifyLinks = [],
 }: {
   readonly accounts: readonly QuotaAccount[];
   readonly now: number;
@@ -213,6 +219,7 @@ export function QuotaTopbarView({
   readonly onOpenChange?: (open: boolean) => void;
   /** The open thread's provider instance, whose login is shown first while following is on. */
   readonly current?: QuotaCurrent | null;
+  readonly verifyLinks?: readonly QuotaVerifyLink[];
 }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"overview" | "all" | "settings">("overview");
@@ -645,6 +652,22 @@ export function QuotaTopbarView({
               </>
             ) : (
               <>
+                {verifyLinks.map((link) => (
+                  <div className={styles["quota-verify"]} key={link.key} role="alert">
+                    <p>
+                      <strong>{link.name}</strong>
+                      {copy(link.message ?? "Google needs this account verified.")}
+                    </p>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
+                    >
+                      {copy(VERIFY_ACCOUNT_LABEL)}
+                      <ExternalLinkIcon aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
                 <div className={styles["quota-list"]}>
                   {displayAccounts.map((account) => {
                     const window = quotaWindow(
@@ -813,6 +836,11 @@ export function QuotaTopbar() {
     environmentPresentations.presentationsWithProvidersAtom,
     selectAccounts,
   );
+  const [selectVerifyLinks] = useState(createQuotaVerifyLinksSelector);
+  const verifyLinks = useAtomValue(
+    environmentPresentations.presentationsWithProvidersAtom,
+    selectVerifyLinks,
+  );
   const [preferences, setPreferences] = useLocalStorage(
     QUOTA_PREFERENCES_KEY,
     DEFAULT_QUOTA_PREFERENCES,
@@ -884,6 +912,8 @@ export function QuotaTopbar() {
                 automatic,
               ).then(async (result) => {
                 if (automatic) return result;
+                // One account's failure must not leave the others unrefreshed.
+                let failure: typeof result | undefined;
                 for (const instanceId of antigravityUsageRefreshTargets(
                   p.serverConfig?.providers ?? [],
                 )) {
@@ -891,9 +921,9 @@ export function QuotaTopbar() {
                     environmentId,
                     input: { instanceId, refreshUsage: true },
                   });
-                  if (refreshed._tag === "Failure") return refreshed;
+                  if (refreshed._tag === "Failure") failure ??= refreshed;
                 }
-                return result;
+                return failure ?? result;
               });
             },
           ),
@@ -915,6 +945,7 @@ export function QuotaTopbar() {
           if (value) setNow(Date.now());
         }}
         accounts={accounts}
+        verifyLinks={verifyLinks}
         current={current}
         now={now}
         preferences={preferences}

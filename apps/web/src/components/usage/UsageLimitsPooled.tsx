@@ -30,6 +30,7 @@ import { t3LimitWindows } from "./usageQuotaPresentation";
 import { HttpQuotaSources } from "./HttpQuotaSources";
 import { RelayWallets } from "./RelayWallets";
 import { uiText as copy } from "~/i18n";
+import { VERIFY_ACCOUNT_LABEL } from "./quotaTopbarModel";
 import { UsageResetTimeline } from "./UsageResetTimeline";
 import { StardustOrbitMeter, gapText, healthSentence } from "./UsageLimitsHealth";
 import {
@@ -1692,7 +1693,7 @@ export function UsageLimitsPooled({
                   <OpenAI className="size-5 shrink-0" aria-hidden="true" />
                 ) : null}
                 <div className="min-w-0 space-y-1">
-                  <h2 className="text-sm font-medium">{link.label}</h2>
+                  <h2 className="text-sm font-medium">{uiText(link.label)}</h2>
                   <p className="text-xs break-words text-muted-foreground">
                     {link.accounts.join(", ")}
                   </p>
@@ -1701,7 +1702,7 @@ export function UsageLimitsPooled({
                       {uiText("View usage in ChatGPT with your connected account.")}
                     </p>
                   ) : link.message ? (
-                    <p className="max-w-xl text-xs text-muted-foreground">{link.message}</p>
+                    <p className="max-w-xl text-xs text-muted-foreground">{uiText(link.message)}</p>
                   ) : null}
                 </div>
               </div>
@@ -1710,7 +1711,7 @@ export function UsageLimitsPooled({
                 size="xs"
                 onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
               >
-                {uiText("Manage usage")}
+                {uiText(link.label === VERIFY_ACCOUNT_LABEL ? link.label : "Manage usage")}
                 <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
               </Button>
             </section>
@@ -1880,7 +1881,7 @@ export function UsageLimitsPooled({
                 <OpenAI className="size-5 shrink-0" aria-hidden="true" />
               ) : null}
               <div className="min-w-0 space-y-1">
-                <h2 className="text-sm font-medium">{link.label}</h2>
+                <h2 className="text-sm font-medium">{uiText(link.label)}</h2>
                 <p className="text-xs break-words text-muted-foreground">
                   {link.accounts.join(", ")}
                 </p>
@@ -1889,7 +1890,7 @@ export function UsageLimitsPooled({
                     {uiText("View usage in ChatGPT with your connected account.")}
                   </p>
                 ) : link.message ? (
-                  <p className="max-w-xl text-xs text-muted-foreground">{link.message}</p>
+                  <p className="max-w-xl text-xs text-muted-foreground">{uiText(link.message)}</p>
                 ) : null}
               </div>
             </div>
@@ -1898,7 +1899,7 @@ export function UsageLimitsPooled({
               size="xs"
               onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
             >
-              {uiText("Manage usage")}
+              {uiText(link.label === VERIFY_ACCOUNT_LABEL ? link.label : "Manage usage")}
               <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
             </Button>
           </section>

@@ -21173,5 +21173,8 @@
   "b501344eac8500a7": "此 Mac 使用 Apple Silicon，但 Nebula 正通过 Rosetta 运行 Intel 版本。重新启动以安装已下载的 Apple Silicon 版本。",
   "8a50e58e22f1ccbd": "此 Mac 使用 Apple Silicon，但 Nebula 正通过 Rosetta 运行 Intel 版本。下次应用更新将切换到原生 Apple Silicon 版本。",
   "820d83b36dbb009c": "点击拉取请求链接时在 Nebula 内打开。关闭后，会像其他链接一样在代码托管平台打开。",
-  "738a43997c28129b": "在手机上使用 T3"
+  "738a43997c28129b": "在手机上使用 T3",
+  "92d6c9618aaebac1": "验证账号",
+  "0fe938484d11f84a": "Google 要求先验证此账号。",
+  "2e52139fc08d8a4d": "Google 要求先验证此账号，才能使用 Antigravity。"
 }

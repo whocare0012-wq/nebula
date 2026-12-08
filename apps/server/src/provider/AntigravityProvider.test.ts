@@ -539,6 +539,42 @@ it.layer(layerTest)("Antigravity provider snapshots", (it) => {
     }),
   );
 
+  it.effect("shows Google's verification request in place of limits until /usage answers", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      yield* harness.initialize;
+      yield* harness.provider.onSessionStarted(started, "/workspace");
+      const windows = [
+        {
+          id: "antigravity-gemini-models-weekly",
+          kind: "weekly" as const,
+          label: "Gemini Models · Weekly",
+          usedPercent: 9,
+        },
+      ];
+      yield* harness.provider.onUsageChecked({ checkedAt: "2026-11-26T10:00:00.000Z", windows });
+      const verifyUrl = "https://accounts.google.com/v3/signin/continue?plt=abc";
+      yield* harness.provider.onUsageIneligible({
+        checkedAt: "2026-11-26T11:00:00.000Z",
+        verifyUrl,
+      });
+      const refused = {
+        checkedAt: "2026-11-26T11:00:00.000Z",
+        windows: [],
+        unavailable: { reason: "probeFailed", message: expect.stringContaining("verified") },
+        externalUsage: { label: "Verify account", url: verifyUrl },
+      };
+      expect((yield* harness.provider.snapshot.getSnapshot).usageLimits).toEqual(refused);
+      expect((yield* harness.provider.snapshot.refresh).usageLimits).toEqual(refused);
+
+      yield* harness.provider.onUsageChecked({ checkedAt: "2026-11-26T12:00:00.000Z", windows });
+      expect((yield* harness.provider.snapshot.refresh).usageLimits).toEqual({
+        checkedAt: "2026-11-26T12:00:00.000Z",
+        windows,
+      });
+    }),
+  );
+
   it.effect("clears all account metadata on sign-out and authentication failure", () =>
     Effect.gen(function* () {
       const auth = { type: "gemini-api-key", label: "Gemini API key" };

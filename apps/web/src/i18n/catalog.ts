@@ -3596,6 +3596,10 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Project scripts": "项目脚本",
   "Script actions": "脚本操作",
   "Manage usage": "管理用量",
+  "Verify account": "验证账号",
+  "Google needs this account verified.": "Google 要求先验证此账号。",
+  "Google needs this account verified before it can use Antigravity.":
+    "Google 要求先验证此账号，才能使用 Antigravity。",
   "Open in": "打开方式",
   "Open in…": "选择打开方式…",
   // oxlint-disable-next-line t3code/no-em-dash-copy -- Exact upstream strings are translation lookup keys.
