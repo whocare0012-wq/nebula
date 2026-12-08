@@ -1,15 +1,13 @@
 import { inboxLabel } from "~/i18n/inboxLabel";
 import { useUiText } from "~/i18n/useUiText";
-import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts";
+import { scopedProjectKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ScopedProjectRef } from "@t3tools/contracts";
 import { CommandIcon, BotIcon } from "lucide-react";
-import { useVisibleThreadShells, useQuietThreadProjection } from "~/state/entities";
+import { useQuietThreadProjection, useQuietThreadShells } from "~/state/entities";
 import { useEnvironmentProviders } from "~/state/environments";
-import { environmentThreadDetails } from "~/state/threads";
+import { useSkillUsageStore } from "~/skillUsageStore";
 import { useTaskBoard } from "~/taskBoard";
 import { taskProgressSnapshot } from "~/taskProgress";
 import { useComposerDraftStore, type ComposerThreadTarget } from "~/composerDraftStore";
@@ -32,17 +30,6 @@ import {
   startRelativeTime,
 } from "./stardustStartModel";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-const recentMessages = Atom.family((key: string) =>
-  Atom.make((get) => {
-    const refs = JSON.parse(key) as ScopedThreadRef[];
-    return refs.flatMap(
-      (ref) =>
-        get(environmentThreadDetails.threadAtom(ref))
-          ?.projection.messages.filter((m) => m.role === "user")
-          .map((m) => ({ role: m.role, text: m.text })) ?? [],
-    );
-  }),
-);
 function ResumeTile({
   thread,
   index,
@@ -133,7 +120,7 @@ export function StardustStart({
   readonly target: ComposerThreadTarget;
 }) {
   const uiText = useUiText();
-  const threads = useVisibleThreadShells();
+  const threads = useQuietThreadShells();
   const boardData = useTaskBoard((s) => (s.error ? undefined : s.data?.tasks));
   const hidden = useResumeCardStore((s) => s.hidden);
   const hiddenUntil = useResumeCardStore((s) => s.hiddenUntil);
@@ -152,7 +139,6 @@ export function StardustStart({
       ),
   );
   const projectThreads = recentProjectThreads(threads, project);
-  const recent = projectThreads.slice(0, 12);
   const candidates = projectThreads
     .flatMap((thread) => {
       const status = startThreadStatus(thread, boards, requests, threads);
@@ -169,10 +155,10 @@ export function StardustStart({
   const skills = (project ? (providers.get(project.environmentId) ?? []) : [])
     .flatMap((p) => p.skills)
     .filter((s) => s.enabled && s.userInvocable !== false);
-  const messages = useAtomValue(
-    recentMessages(JSON.stringify(recent.map((t) => scopeThreadRef(t.environmentId, t.id)))),
+  const usage = useSkillUsageStore((s) =>
+    project ? s.counts[scopedProjectKey(project)] : undefined,
   );
-  const frequent = skillFrequency(messages, new Set(skills.map((s) => s.name)));
+  const frequent = skillFrequency(usage, new Set(skills.map((s) => s.name)));
   const open = (thread: EnvironmentThreadShell) => {
     const candidate = candidates.find((item) => item.thread.id === thread.id);
     if (candidate && candidate.status !== uiText("In progress")) {
@@ -242,9 +228,7 @@ export function StardustStart({
         <section>
           <h2
             className="mb-2 text-xs font-medium text-muted-foreground"
-            aria-description={uiText(
-              "Counted from user messages in the 12 most recent project conversations",
-            )}
+            aria-description={uiText("Counted from the skills you have sent in this project")}
           >
             {uiText("Frequent starters")}
           </h2>

@@ -1,5 +1,6 @@
 import type { SendFeedbackState } from "./SendFeedback";
 import { acknowledgeInboxMessage } from "../../inboxStrip";
+import { useSkillUsageStore } from "../../skillUsageStore";
 import { msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -1713,6 +1714,9 @@ export function useComposerSend(input: ComposerSendInput) {
         );
         directAnnotation?.onAccepted?.();
         acknowledgeInboxMessage(routeThreadKey, promptForSend);
+        useSkillUsageStore
+          .getState()
+          .record(scopeProjectRef(environmentId, activeProject.id), promptForSend);
         if (checkoutPullRequestUrl) {
           linkCheckoutPullRequest(
             scopeThreadRef(environmentId, threadIdForSend),

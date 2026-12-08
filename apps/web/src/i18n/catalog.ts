@@ -446,8 +446,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Step {done}/{total}": "第 {done}/{total} 步",
   "Continue working": "接着做",
   "Frequent starters": "常用起手",
-  "Counted from user messages in the 12 most recent project conversations":
-    "根据本项目最近 12 个会话的用户消息统计",
+  "Counted from the skills you have sent in this project": "根据你在本项目发送过的技能统计",
   "Used {count} times": "使用过 {count} 次",
   "Use skill": "使用技能",
   "T3 Stardust": "T3 星尘版",

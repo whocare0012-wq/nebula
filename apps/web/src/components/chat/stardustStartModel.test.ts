@@ -5,22 +5,25 @@ import {
   startThreadStatus,
   startRelativeTime,
 } from "./stardustStartModel";
+import { skillMentions } from "../../skillUsageStore";
 describe("recent project starters", () => {
-  it("counts only explicit user skill mentions and excludes unknown skills and assistant examples", () => {
+  it("reads explicit skill mentions only", () => {
+    expect(skillMentions("$cover $cover and $video, price$5 $cover-extra")).toEqual([
+      "cover",
+      "cover",
+      "video",
+      "cover-extra",
+    ]);
+    expect(skillMentions("no skills here")).toEqual([]);
+  });
+  it("ranks the project's sent skills and drops ones no longer installed", () => {
     expect(
-      skillFrequency(
-        [
-          { role: "user", text: "$cover $cover and $video" },
-          { role: "assistant", text: "$video $video $video" },
-          { role: "user", text: "$unknown and $cover-extra $video" },
-        ],
-        new Set(["cover", "video"]),
-      ),
+      skillFrequency({ cover: 2, video: 2, gone: 9, unused: 0 }, new Set(["cover", "video"])),
     ).toEqual([
       ["cover", 2],
       ["video", 2],
     ]);
-    expect(skillFrequency([], new Set(["cover"]))).toEqual([]);
+    expect(skillFrequency(undefined, new Set(["cover"]))).toEqual([]);
   });
 });
 

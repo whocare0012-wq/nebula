@@ -67,16 +67,11 @@ export function recentProjectThreads(
     : [];
 }
 export function skillFrequency(
-  messages: readonly { role: string; text: string }[],
+  counts: Readonly<Record<string, number>> | undefined,
   known: ReadonlySet<string>,
 ) {
-  const counts = new Map<string, number>();
-  for (const message of messages) {
-    if (message.role !== "user") continue;
-    for (const match of message.text.matchAll(/(?:^|\s)\$([a-zA-Z0-9][a-zA-Z0-9:_-]*)/g)) {
-      const name = match[1];
-      if (name && known.has(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
-  return [...counts].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+  return Object.entries(counts ?? {})
+    .filter(([name, count]) => known.has(name) && count > 0)
+    .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3);
 }
