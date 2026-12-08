@@ -25,6 +25,7 @@ import {
   paceRemainingPercent,
   usesChatGptSharing,
   resolveNewThreadModelSelection,
+  quotaAccounts,
 } from "./usageLimits.ts";
 import { collectLimitNotices } from "./usageLimitsCopy.ts";
 
@@ -235,6 +236,51 @@ describe("pools", () => {
     checkedAt,
   };
   const laptop = { entry: { target: { label: "Laptop" } } };
+
+  it("lets a source's only account stand in for the one instance that cannot read its quota", () => {
+    const relayed = provider({
+      driver: claude,
+      instanceId: ProviderInstanceId.make("claude"),
+      displayName: "Work Claude",
+      usageLimits: {
+        checkedAt,
+        windows: [],
+        unavailable: { reason: "unsupported", message: "API key" },
+      },
+    });
+    const account: UsageLimitSourceAccount = {
+      id: "account-1",
+      driver: claude,
+      plan: "Claude Subscription",
+      usageLimits: { checkedAt, windows: [{ ...window, usedPercent: 29 }] },
+    };
+    const input = (native: ServerProvider) =>
+      new Map([
+        [
+          EnvironmentId.make("env-a"),
+          {
+            ...laptop,
+            connection: { phase: "connected" },
+            serverConfig: {
+              providers: [native],
+              usageLimitSources: [{ ...source, kind: "sub2api" as const, accounts: [account] }],
+            },
+          },
+        ],
+      ]);
+
+    const linked = quotaAccounts(input(relayed));
+    expect(linked.filter((entry) => entry.driver === claude)).toHaveLength(1);
+    expect(linked[0]).toMatchObject({
+      name: "Work Claude",
+      instances: [{ environmentId: "env-a", instanceId: "claude" }],
+    });
+    expect(linked[0]?.limits?.windows[0]?.usedPercent).toBe(29);
+
+    // An instance with its own quota is a different login; both stay visible.
+    const ownQuota = { ...relayed, usageLimits: { checkedAt, windows: [window] } };
+    expect(collectLimitAccounts(input(ownQuota))).toHaveLength(2);
+  });
 
   it("merges one account reported natively on two environments and by a hub into one entry", () => {
     const native = provider({

@@ -333,7 +333,41 @@ export function collectHttpQuotaSources(presentations: Parameters<typeof collect
   );
 }
 
+const hasReadableLimits = (limits: ServerProviderUsageLimits | undefined) =>
+  !!limits &&
+  (limitsNotice(limits) === null ||
+    (limits.unavailable?.reason === "probeFailed" && limits.windows.length > 0));
+
+/**
+ * A usage source's only login of a driver stands in for the environment's only enabled instance of
+ * that driver when the instance cannot read its own quota (e.g. a relay key), so one configured
+ * provider shows as one account. Anything ambiguous stays separate.
+ */
+function sourceStandIns(
+  presentations: LimitPresentations,
+): ReadonlyMap<UsageLimitSourceAccount, ServerProvider> {
+  const links = new Map<UsageLimitSourceAccount, ServerProvider>();
+  for (const [, presentation] of presentations) {
+    const providers = (presentation.serverConfig?.providers ?? []).filter(
+      (provider) => provider.enabled && provider.installed,
+    );
+    const accounts = (presentation.serverConfig?.usageLimitSources ?? []).flatMap((source) =>
+      source.accounts.filter((account) => hasReadableLimits(account.usageLimits)),
+    );
+    for (const driver of new Set(accounts.map((account) => account.driver))) {
+      const reports = accounts.filter((account) => account.driver === driver);
+      const instances = providers.filter((provider) => provider.driver === driver);
+      const [report] = reports;
+      const [instance] = instances;
+      if (reports.length === 1 && instances.length === 1 && report && instance)
+        if (!hasReadableLimits(instance.usageLimits)) links.set(report, instance);
+    }
+  }
+  return links;
+}
+
 export function collectLimitAccounts(presentations: LimitPresentations): readonly LimitAccount[] {
+  const standIns = sourceStandIns(presentations);
   const accounts = new Map<string, LimitAccount>();
   const creditSources = new Map<string, LimitAccount>();
   const hubRedeems = new Map<string, LimitAccount>();
@@ -464,10 +498,16 @@ export function collectLimitAccounts(presentations: LimitPresentations): readonl
         // A resolved account already has an identity; its public key must stay distinct from others'.
         const hub = resolved ? `${environmentId}:${source.id}` : hubIdentity(environmentId, source);
         const key = `${hub}:${account.id}${account.workspaceId ? `:${account.workspaceId}` : ""}`;
+        const standIn = standIns.get(account);
         merge(hubRowKey(resolveKey, environmentId, source, account), {
           key,
           driver: account.driver,
-          displayName: account.email ? null : hubAccountName(account),
+          displayName: standIn
+            ? standIn.displayName?.trim() || null
+            : account.email
+              ? null
+              : hubAccountName(account),
+          ...(standIn ? { instances: [{ environmentId, instanceId: standIn.instanceId }] } : {}),
           email: account.email,
           plan: account.plan,
           accentColor: undefined,
@@ -1277,10 +1317,15 @@ export function quotaAccounts(presentations: Presentations): readonly QuotaAccou
       const exists = known.some(
         (a) =>
           a.driver === provider.driver &&
-          ((a.redeem &&
-            "instanceId" in a.redeem.input &&
-            a.redeem.input.instanceId === provider.instanceId &&
-            a.redeem.environmentId === environmentId) ||
+          (a.instances?.some(
+            (instance) =>
+              instance.environmentId === environmentId &&
+              instance.instanceId === provider.instanceId,
+          ) ||
+            (a.redeem &&
+              "instanceId" in a.redeem.input &&
+              a.redeem.input.instanceId === provider.instanceId &&
+              a.redeem.environmentId === environmentId) ||
             (a.environments.some((e) => e.environmentId === environmentId) &&
               provider.auth.email &&
               a.email === provider.auth.email &&
