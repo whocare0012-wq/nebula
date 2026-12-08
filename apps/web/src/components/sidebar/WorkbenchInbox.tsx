@@ -467,13 +467,8 @@ export function WorkbenchInbox({
   for (const row of exiting) displayedRows.splice(row.index, 0, row);
   return (
     <>
-      <ActiveWorkOverview
-        threads={threads}
-        projects={projects}
-        activeKey={activeKey}
-        navigate={navigate}
-        incomplete={incomplete}
-      />
+      {/* Most urgent first: what needs an answer, then running work it does not already list,
+      then today's done threads. Each part disappears when empty. */}
       <SidebarMenu>
         {/* Nothing counted and nothing listed: the row stays out of the way. */}
         {exiting.length > 0 ||
@@ -612,6 +607,16 @@ export function WorkbenchInbox({
             ) : null}
           </SidebarMenuItem>
         ) : null}
+      </SidebarMenu>
+      <ActiveWorkOverview
+        threads={threads}
+        projects={projects}
+        activeKey={activeKey}
+        navigate={navigate}
+        incomplete={incomplete}
+        listedKeys={attentionKeys}
+      />
+      <SidebarMenu>
         {doneToday.length > 0 ? (
           <SidebarMenuItem data-inbox-done-today="">
             <button

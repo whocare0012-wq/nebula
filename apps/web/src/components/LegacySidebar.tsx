@@ -19,6 +19,7 @@ import {
   ArrowUpDownIcon,
   ChevronRightIcon,
   ChevronsDownUpIcon,
+  ClockIcon,
   FolderPlusIcon,
   Globe2Icon,
   SearchIcon,
@@ -201,6 +202,13 @@ import {
 } from "./ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
+import { Toggle, ToggleGroup } from "./ui/toggle-group";
+import {
+  TIME_BUCKETS,
+  isTimeBucketProjectKey,
+  timeBucketFor,
+  timeBucketProjectKey,
+} from "../sidebarTimeBuckets";
 import {
   SidebarContent,
   SidebarGroup,
@@ -1578,7 +1586,8 @@ const SidebarProjectItem = memo(function SidebarProjectItem(props: SidebarProjec
   const projectPreferenceKeys = (() => projectExpansionPreferenceKeys(project))();
   const projectExpanded = useUiStateStore((state) =>
     project.providerLabel
-      ? (state.projectExpandedById[project.projectKey] ?? false)
+      ? (state.projectExpandedById[project.projectKey] ??
+        isTimeBucketProjectKey(project.projectKey))
       : resolveProjectExpanded(state.projectExpandedById, projectPreferenceKeys),
   );
   const threadLastVisitedAts = useUiStateStore(
@@ -2781,7 +2790,11 @@ const SidebarProjectItem = memo(function SidebarProjectItem(props: SidebarProjec
                   aria-hidden
                   className="inline-flex size-4.5 items-center justify-center rounded-md bg-sidebar-control-surface text-2xs text-sidebar-muted-foreground"
                 >
-                  {Array.from(project.displayName)[0]}
+                  {isTimeBucketProjectKey(project.projectKey) ? (
+                    <ClockIcon className="size-3" />
+                  ) : (
+                    Array.from(project.displayName)[0]
+                  )}
                 </span>
               ) : (
                 <ProjectFavicon project={project} />
@@ -3210,6 +3223,7 @@ export function ProjectSortMenu({
           >
             <MenuRadioItem value="category">{uiText("By category")}</MenuRadioItem>
             <MenuRadioItem value="project">{uiText("By project")}</MenuRadioItem>
+            <MenuRadioItem value="time">{uiText("Time")}</MenuRadioItem>
             <MenuRadioItem value="model">{uiText("By model")}</MenuRadioItem>
           </MenuRadioGroup>
         </MenuGroup>
@@ -3476,19 +3490,26 @@ function MoreProjectsSection({
     </section>
   );
 }
+type VirtualFolderBucket = {
+  base: SidebarProjectSnapshot;
+  keys: Set<string>;
+  members: Map<string, SidebarProjectSnapshot["memberProjects"][number]>;
+  refs: Map<string, SidebarProjectSnapshot["memberProjectRefs"][number]>;
+};
 /**
- * One virtual row per category. Each row lists threads from any project; the underlying
- * projects, workspaces and thread ids are untouched.
+ * Files every thread under a virtual folder picked from its root conversation, so a thread tree
+ * never splits. The underlying projects, workspaces and thread ids are untouched.
  */
-function buildCategorySections(
+function bucketThreadsIntoFolders(
   projects: readonly SidebarProjectSnapshot[],
   threads: readonly SidebarThreadSummary[],
   parentByKey: ReadonlyMap<string, SidebarThreadSummary>,
-  overrides: Readonly<Record<string, string>>,
-  settings: SidebarCategorySettings,
-  categories: readonly ThreadCategory[],
-  groups: readonly string[],
-): CategorySection[] {
+  folderOf: (
+    root: SidebarThreadSummary,
+    rootKey: string,
+    project: SidebarProjectSnapshot,
+  ) => string,
+): Map<string, VirtualFolderBucket> {
   const threadByKey = new Map(
     threads.map(
       (thread) =>
@@ -3504,27 +3525,68 @@ function buildCategorySections(
     }
     return root;
   };
-  const buckets = new Map<
-    string,
-    {
-      base: SidebarProjectSnapshot;
-      keys: Set<string>;
-      members: Map<string, SidebarProjectSnapshot["memberProjects"][number]>;
-      refs: Map<string, SidebarProjectSnapshot["memberProjectRefs"][number]>;
-    }
-  >();
-  const projectNameByThreadKey = new Map<string, string>();
-  for (const project of projects)
-    for (const key of project.providerThreadKeys ?? [])
-      projectNameByThreadKey.set(key, project.displayName);
+  const buckets = new Map<string, VirtualFolderBucket>();
   for (const project of projects) {
     for (const key of project.providerThreadKeys ?? []) {
       const thread = threadByKey.get(key);
       if (!thread) continue;
-      // Subtasks follow their root conversation, so a thread tree never splits.
       const root = rootOf(thread);
-      const rootKey = scopedThreadKey(scopeThreadRef(root.environmentId, root.id));
-      const category = resolveThreadCategory(
+      const folder = folderOf(
+        root,
+        scopedThreadKey(scopeThreadRef(root.environmentId, root.id)),
+        project,
+      );
+      let bucket = buckets.get(folder);
+      if (!bucket) {
+        bucket = { base: project, keys: new Set(), members: new Map(), refs: new Map() };
+        buckets.set(folder, bucket);
+      }
+      bucket.keys.add(key);
+      for (const member of project.memberProjects)
+        bucket.members.set(member.physicalProjectKey, member);
+      for (const ref of project.memberProjectRefs) bucket.refs.set(JSON.stringify(ref), ref);
+    }
+  }
+  return buckets;
+}
+function virtualFolderRow(
+  bucket: VirtualFolderBucket,
+  projectKey: string,
+  displayName: string,
+): SidebarProjectSnapshot {
+  return {
+    ...bucket.base,
+    projectKey,
+    sourceProjectKey: projectKey,
+    displayName,
+    providerLabel: PROJECT_FIRST_LABEL,
+    providerThreadKeys: bucket.keys,
+    memberProjects: [...bucket.members.values()],
+    memberProjectRefs: [...bucket.refs.values()],
+    groupedProjectCount: bucket.members.size,
+    pinned: false,
+  };
+}
+/** One virtual row per category; each row lists threads from any project. */
+function buildCategorySections(
+  projects: readonly SidebarProjectSnapshot[],
+  threads: readonly SidebarThreadSummary[],
+  parentByKey: ReadonlyMap<string, SidebarThreadSummary>,
+  overrides: Readonly<Record<string, string>>,
+  settings: SidebarCategorySettings,
+  categories: readonly ThreadCategory[],
+  groups: readonly string[],
+): CategorySection[] {
+  const projectNameByThreadKey = new Map<string, string>();
+  for (const project of projects)
+    for (const key of project.providerThreadKeys ?? [])
+      projectNameByThreadKey.set(key, project.displayName);
+  const buckets = bucketThreadsIntoFolders(
+    projects,
+    threads,
+    parentByKey,
+    (root, rootKey, project) =>
+      resolveThreadCategory(
         overrides,
         rootKey,
         {
@@ -3533,42 +3595,42 @@ function buildCategorySections(
         },
         settings,
         categories,
-      );
-      let bucket = buckets.get(category);
-      if (!bucket) {
-        bucket = { base: project, keys: new Set(), members: new Map(), refs: new Map() };
-        buckets.set(category, bucket);
-      }
-      bucket.keys.add(key);
-      for (const member of project.memberProjects)
-        bucket.members.set(member.physicalProjectKey, member);
-      for (const ref of project.memberProjectRefs) bucket.refs.set(JSON.stringify(ref), ref);
-    }
-  }
+      ),
+  );
   return groups.flatMap((group) => {
     const rows = categories
       .filter((category) => (category.group ?? "") === group)
       .flatMap((category) => {
         const bucket = buckets.get(category.id);
-        if (!bucket) return [];
-        const projectKey = `${CATEGORY_PROJECT_KEY_PREFIX}${category.id}`;
-        return [
-          {
-            ...bucket.base,
-            projectKey,
-            sourceProjectKey: projectKey,
-            displayName: category.label,
-            providerLabel: PROJECT_FIRST_LABEL,
-            providerThreadKeys: bucket.keys,
-            memberProjects: [...bucket.members.values()],
-            memberProjectRefs: [...bucket.refs.values()],
-            groupedProjectCount: bucket.members.size,
-            pinned: false,
-          } satisfies SidebarProjectSnapshot,
-        ];
+        return bucket
+          ? [
+              virtualFolderRow(
+                bucket,
+                `${CATEGORY_PROJECT_KEY_PREFIX}${category.id}`,
+                category.label,
+              ),
+            ]
+          : [];
       });
     return rows.length ? [{ group, projects: rows }] : [];
   });
+}
+/** Today / Yesterday / Last 7 days / Older, by the root conversation's last activity. */
+function buildTimeSections(
+  projects: readonly SidebarProjectSnapshot[],
+  threads: readonly SidebarThreadSummary[],
+  parentByKey: ReadonlyMap<string, SidebarThreadSummary>,
+  now: number,
+  label: (source: string) => string,
+): CategorySection[] {
+  const buckets = bucketThreadsIntoFolders(projects, threads, parentByKey, (root) =>
+    timeBucketFor(getThreadSortTimestamp(root, "updated_at"), now),
+  );
+  const rows = TIME_BUCKETS.flatMap(({ id, label: source }) => {
+    const bucket = buckets.get(id);
+    return bucket ? [virtualFolderRow(bucket, timeBucketProjectKey(id), label(source))] : [];
+  });
+  return rows.length ? [{ group: "", projects: rows }] : [];
 }
 const SidebarProjectsContent = memo(function SidebarProjectsContent(
   props: SidebarProjectsContentProps,
@@ -3733,19 +3795,23 @@ const SidebarProjectsContent = memo(function SidebarProjectsContent(
       ) : null}
       <LocalSecondaryStatus />
       <SidebarGroup>
-        <div className="group/cap mb-1 flex items-center justify-between pl-2 pr-1.5">
-          <span
-            className="text-2xs tracking-wider text-sidebar-muted-foreground"
-            data-sidebar-cap=""
+        <div className="mb-1 flex items-center justify-between gap-1 pl-1 pr-1.5">
+          <ToggleGroup
+            aria-label={uiText("Group by")}
+            variant="segmented"
+            value={[sidebarGrouping]}
+            onValueChange={(next) => {
+              const grouping = next[0];
+              if (grouping === "project" || grouping === "time" || grouping === "category")
+                onSidebarGroupingChange(grouping);
+            }}
           >
-            {sidebarGrouping === "category"
-              ? uiText("Categories")
-              : sidebarGrouping === "project"
-                ? uiText("Projects")
-                : uiText("Models / projects")}
-          </span>
-          {/* Tools appear on hover or focus; touch screens keep them visible. */}
-          <div className="flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/cap:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100 motion-reduce:transition-none">
+            {/* "By model" stays in the options menu; four segments crowd a narrow sidebar. */}
+            <Toggle value="project">{uiText("Projects")}</Toggle>
+            <Toggle value="time">{uiText("Time")}</Toggle>
+            <Toggle value="category">{uiText("Categories")}</Toggle>
+          </ToggleGroup>
+          <div className="flex items-center gap-0.5">
             {categorySections ? (
               <Tooltip>
                 <TooltipTrigger
@@ -3837,19 +3903,6 @@ const SidebarProjectsContent = memo(function SidebarProjectsContent(
                   </SidebarMenu>
                 </ProjectListSection>
               ))}
-              {emptyCategories.length ? (
-                <ul
-                  className="space-y-1 px-2 py-1 text-xs text-sidebar-muted-foreground/75"
-                  aria-label={uiText("Empty categories")}
-                >
-                  {emptyCategories.map((category) => (
-                    <li key={category.id} className="flex min-h-6 items-center gap-2">
-                      <span aria-hidden className="size-2 shrink-0 rounded-sm bg-current/30" />
-                      <span className="truncate">{category.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               {emptyCategories.length > 0 && !introSeen ? (
                 <aside className="m-2 space-y-2 rounded-xl border bg-card p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
@@ -4060,8 +4113,6 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
   const physicalToLogicalKey = (() => {
     return buildPhysicalToLogicalProjectKeyMap({
       projects: orderedProjects,
-      workspaceCollections: true,
-      legacyCategoryRules: categorySettings.legacyRules,
       settings: projectGroupingSettings,
       primaryEnvironmentId,
     });
@@ -4076,8 +4127,6 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
   const sidebarProjects = (() => {
     return buildSidebarProjectSnapshots({
       projects: orderedProjects,
-      workspaceCollections: true,
-      legacyCategoryRules: categorySettings.legacyRules,
       settings: projectGroupingSettings,
       primaryEnvironmentId,
       resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
@@ -4287,6 +4336,16 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
   })();
   const categoryVisits = useUiStateStore((state) => state.threadLastVisitedAtById);
   const categoryAcknowledged = useWorkbenchInboxStore((state) => state.acknowledgedErrors);
+  const timeSections: readonly CategorySection[] | null =
+    sidebarGrouping === "time" && projectSections
+      ? buildTimeSections(
+          [...projectSections.pinned, ...projectSections.recent, ...projectSections.more],
+          sidebarThreads,
+          subtaskTree.parentByKey,
+          now,
+          uiText,
+        )
+      : null;
   const unsortedCategorySections: readonly CategorySection[] | null =
     sidebarGrouping === "category" && projectSections
       ? buildCategorySections(
@@ -4300,9 +4359,7 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
         )
       : null;
   const categoryOrder = useStableCategoryOrder(
-    unsortedCategorySections &&
-      categorySettings.legacyRules &&
-      categorySettings.preset === "general"
+    unsortedCategorySections
       ? sortCategorySections(
           unsortedCategorySections,
           sidebarThreads,
@@ -4312,12 +4369,13 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
         )
       : null,
   );
-  const categorySections = categoryOrder.sections ?? unsortedCategorySections;
+  const categorySections = timeSections ?? categoryOrder.sections ?? unsortedCategorySections;
   const occupied = new Set(
     categorySections?.flatMap((section) => section.projects.map((project) => project.projectKey)),
   );
   const emptyCategories =
-    categorySections && !(categorySettings.legacyRules && categorySettings.preset === "general")
+    unsortedCategorySections &&
+    !(categorySettings.legacyRules && categorySettings.preset === "general")
       ? categories.filter(
           (category) => !occupied.has(`${CATEGORY_PROJECT_KEY_PREFIX}${category.id}`),
         )
@@ -4328,7 +4386,7 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
       (project) => project.projectKey === `${CATEGORY_PROJECT_KEY_PREFIX}${UNSORTED_CATEGORY_ID}`,
     )?.providerThreadKeys;
   const categorySuggestions =
-    categorySettings.suggestions && categorySections ? (
+    categorySettings.suggestions && unsortedCategorySections ? (
       <ThreadCategorySuggestions
         candidates={visibleThreads.flatMap((thread) => {
           const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
@@ -4393,7 +4451,7 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
         ).filter((thread) => !subtaskTree.parentByKey.has(subtaskThreadKey(thread))),
       );
       const projectExpanded = project.providerLabel
-        ? (projectExpandedById[project.projectKey] ?? false)
+        ? (projectExpandedById[project.projectKey] ?? isTimeBucketProjectKey(project.projectKey))
         : resolveProjectExpanded(projectExpandedById, projectExpansionPreferenceKeys(project));
       const activeThreadKey = routeThreadKey ?? undefined;
       const pinnedCollapsedThread =

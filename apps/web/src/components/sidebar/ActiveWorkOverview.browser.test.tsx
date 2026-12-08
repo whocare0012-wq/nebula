@@ -59,6 +59,34 @@ describe("active work navigation", () => {
       .element(page.getByText("正在进行 · 1 个主任务，7 个子任务"))
       .not.toBeInTheDocument();
   });
+  it("leaves out threads the inbox already lists and hides once nothing is left", async () => {
+    const [first, second] = children;
+    const threads = [parent, first!, second!];
+    const navigate = vi.fn();
+    await using screen = await render(
+      <ActiveWorkOverview
+        threads={threads}
+        projects={[]}
+        activeKey={null}
+        navigate={navigate}
+        listedKeys={new Set([subtaskThreadKey(first!)])}
+      />,
+    );
+    await expect.element(screen.getByRole("button", { name: /Review 1/ })).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: /Review 0/ })).not.toBeInTheDocument();
+    await screen.rerender(
+      <ActiveWorkOverview
+        threads={threads}
+        projects={[]}
+        activeKey={null}
+        navigate={navigate}
+        listedKeys={new Set(threads.map(subtaskThreadKey))}
+      />,
+    );
+    await expect
+      .element(screen.getByRole("region", { name: "Running tasks overview" }))
+      .not.toBeInTheDocument();
+  });
   it("labels the running provider even if the next composer selection has changed", async () => {
     const thread = {
       ...children[0]!,
@@ -112,7 +140,9 @@ describe("active work navigation", () => {
         navigate={navigate}
       />,
     );
-    await expect.element(screen.getByText("No active tasks")).toBeVisible();
+    await expect
+      .element(screen.getByRole("region", { name: "Running tasks overview" }))
+      .not.toBeInTheDocument();
   });
   it.each([390, 1440])(
     "fits a 280px sidebar at viewport %i and exposes disconnected state",

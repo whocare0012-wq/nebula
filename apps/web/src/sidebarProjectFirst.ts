@@ -3,7 +3,7 @@ import { uiText } from "./i18n";
 import { useSyncExternalStore } from "react";
 import type { SidebarProjectSnapshot } from "./sidebarProjectGrouping";
 
-export type SidebarGrouping = "category" | "project" | "model";
+export type SidebarGrouping = "category" | "project" | "time" | "model";
 export interface PinnedProject {
   readonly key: string;
   readonly at: number;
@@ -21,7 +21,7 @@ export function isProjectFirst(project: Pick<SidebarProjectSnapshot, "providerLa
 }
 
 export function parseSidebarGrouping(raw: string | null): SidebarGrouping {
-  return raw === "model" ? "model" : raw === "project" ? "project" : "category";
+  return raw === "model" || raw === "category" || raw === "time" ? raw : "project";
 }
 
 export function parsePinnedProjects(raw: string | null): readonly PinnedProject[] {
@@ -181,7 +181,7 @@ export function useSidebarGrouping(): SidebarGrouping {
   return useSyncExternalStore(
     subscribe,
     () => parseSidebarGrouping(readItem(SIDEBAR_GROUPING_STORAGE_KEY)),
-    () => "category",
+    () => "project",
   );
 }
 export function setSidebarGrouping(grouping: SidebarGrouping) {

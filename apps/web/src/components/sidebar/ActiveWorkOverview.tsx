@@ -92,15 +92,23 @@ export function ActiveWorkOverview({
   activeKey,
   navigate,
   incomplete = false,
+  listedKeys,
 }: {
   threads: readonly SidebarThreadSummary[];
   projects: readonly SidebarProjectSnapshot[];
   activeKey: string | null;
   navigate: (ref: ScopedThreadRef) => void;
   incomplete?: boolean;
+  /** Threads the inbox above already lists; a root stays only to anchor its other subtasks. */
+  listedKeys?: ReadonlySet<string>;
 }) {
   const text = useUiText();
-  const groups = collectActiveWork(threads);
+  const groups = collectActiveWork(threads).flatMap((group) => {
+    if (!listedKeys) return [group];
+    const children = group.children.filter((child) => !listedKeys.has(subtaskThreadKey(child)));
+    if (listedKeys.has(subtaskThreadKey(group.root)) && children.length === 0) return [];
+    return [{ ...group, children }];
+  });
   // The shared minute clock; it only ticks while something subscribes and adds no timer here.
   const nowMs = Date.parse(`${useNowMinute()}:00Z`);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
@@ -149,9 +157,7 @@ export function ActiveWorkOverview({
                   className={cn(
                     "flex min-w-0 items-center gap-1.5 text-xs",
                     // V14: the hover actions take this space instead of covering the title.
-                    attention
-                      ? "group-hover/inbox-row:pe-18"
-                      : "group-hover/inbox-row:pe-12.5",
+                    attention ? "group-hover/inbox-row:pe-18" : "group-hover/inbox-row:pe-12.5",
                   )}
                 >
                   <span
@@ -252,6 +258,7 @@ export function ActiveWorkOverview({
       })}
     </ul>
   );
+  if (groups.length === 0 && !incomplete) return null;
   return (
     <section
       aria-label={text("Running tasks overview")}
