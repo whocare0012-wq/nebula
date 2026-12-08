@@ -515,7 +515,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "This environment did not accept your session. Reconnect to try again.":
     "此环境未接受当前连接。请重新连接后重试。",
   "Could not verify your permissions. Retrying automatically.": "无法核验权限，正在自动重试。",
-  "T3 Code home": "T3 Code 首页",
+  "Nebula home": "Nebula 首页",
   "{label} source": "{label}来源",
   "{label} reference": "{label}引用",
   "Enter a valid secret reference.": "请输入有效的密钥引用。",
@@ -1562,8 +1562,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "API endpoint": "API 地址",
   "Override the Cursor API endpoint for this instance.": "覆盖此实例使用的 Cursor API 地址。",
   "Server URL": "服务器 URL",
-  "Leave blank to let T3 Code spawn the server when needed.":
-    "留空时，由 T3 Code 在需要时启动服务器。",
+  "Leave blank to let Nebula spawn the server when needed.":
+    "留空时，由 Nebula 在需要时启动服务器。",
   "Server password": "服务器密码",
   "Stored in plain text on disk.": "以明文形式保存在磁盘上。",
   "Auto-compact after": "达到以下用量后自动压缩",
@@ -1583,7 +1583,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Checking provider status": "正在检查服务提供方状态",
   "Waiting for the server to report installation and authentication details.":
     "正在等待服务器返回安装和认证信息。",
-  "This provider is installed but disabled for new sessions in T3 Code.":
+  "This provider is installed but disabled for new sessions in Nebula.":
     "此服务提供方已安装，但不会用于新会话。",
   "Not found": "未找到",
   "CLI not detected on PATH.": "未在 PATH 中检测到 CLI。",
@@ -1849,18 +1849,18 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Start the WSL backend": "启动 WSL 后端",
   "Run only the WSL backend?": "仅运行 WSL 后端？",
   "Re-enable the Windows backend?": "重新启用 Windows 后端？",
-  "T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.":
-    "T3 Code 将在 Windows 后端上重新启动。通过 WSL 打开的任务和项目会安全保留在发行版中，重新启用 WSL 后即可再次使用。",
-  "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T3 Code until you re-enable WSL.":
-    "WSL 后端将停止。通过 WSL 打开的任务和项目会安全保留在发行版中，但在重新启用 WSL 前无法在 T3 Code 中访问。",
-  "T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.":
-    "T3 Code 将在新的发行版上重新启动 WSL 后端。当前发行版中仍在运行的会话会被中断。",
+  "Nebula will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.":
+    "Nebula 将在 Windows 后端上重新启动。通过 WSL 打开的任务和项目会安全保留在发行版中，重新启用 WSL 后即可再次使用。",
+  "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Nebula until you re-enable WSL.":
+    "WSL 后端将停止。通过 WSL 打开的任务和项目会安全保留在发行版中，但在重新启用 WSL 前无法在 Nebula 中访问。",
+  "Nebula will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.":
+    "Nebula 将在新的发行版上重新启动 WSL 后端。当前发行版中仍在运行的会话会被中断。",
   "Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.":
     "可以让 WSL 与 Windows 后端同时运行，也可以停止 Windows 后端并仅使用 WSL。之后仍可在设置中更改。",
-  "T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.":
-    "T3 Code 将重新启动并仅运行 WSL 后端。再次关闭此选项前，Windows 侧的项目将无法访问。",
-  "T3 Code will restart and bring the Windows backend back up alongside WSL.":
-    "T3 Code 将重新启动，并在 WSL 之外恢复 Windows 后端。",
+  "Nebula will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.":
+    "Nebula 将重新启动并仅运行 WSL 后端。再次关闭此选项前，Windows 侧的项目将无法访问。",
+  "Nebula will restart and bring the Windows backend back up alongside WSL.":
+    "Nebula 将重新启动，并在 WSL 之外恢复 Windows 后端。",
   "Applying...": "正在应用...",
   "Use only WSL": "仅使用 WSL",
   "Run both backends": "同时运行两个后端",
@@ -1969,8 +1969,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Enter a port from 1 to 65535.": "请输入 1 到 65535 之间的端口。",
   "Pending MagicDNS endpoint": "等待生成 MagicDNS 地址",
   "Disable Tailscale HTTPS?": "禁用 Tailscale HTTPS？",
-  "T3 Code will restart the local backend without Tailscale Serve.":
-    "T3 Code 将重启本地后端，并停止使用 Tailscale Serve。",
+  "Nebula will restart the local backend without Tailscale Serve.":
+    "Nebula 将重启本地后端，并停止使用 Tailscale Serve。",
   "Set up Tailscale HTTPS?": "设置 Tailscale HTTPS？",
   "T3 Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.":
     "T3 Code 将重启本地后端、启用 Tailscale Serve，并让 Tailscale 将 HTTPS 流量转发到此后端。",
@@ -3119,14 +3119,13 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Validating executable": "正在验证可执行文件",
   "Activating installation": "正在启用安装",
   "Install relay client?": "安装中继客户端？",
-  "T3 Code is preparing this environment for secure access through T3 Connect.":
-    "T3 Code 正在为此环境配置通过 T3 Connect 的安全访问。",
-  "T3 Code needs the relay client to make this environment available through T3 Connect.":
-    "T3 Code 需要安装中继客户端，才能通过 T3 Connect 访问此环境。",
+  "Nebula is preparing this environment for secure access through T3 Connect.":
+    "Nebula 正在为此环境配置通过 T3 Connect 的安全访问。",
+  "Nebula needs the relay client to make this environment available through T3 Connect.":
+    "Nebula 需要安装中继客户端，才能通过 T3 Connect 访问此环境。",
   "{current} of {total}": "第 {current} 项，共 {total} 项",
   "Relay client installation progress": "中继客户端安装进度",
-  "Keep T3 Code open while the relay client is installed.":
-    "安装中继客户端期间请保持 T3 Code 运行。",
+  "Keep Nebula open while the relay client is installed.": "安装中继客户端期间请保持 Nebula 运行。",
   "Managed relay client": "托管中继客户端",
   "T3 Code will download and install version {version} locally.":
     "T3 Code 将在本机下载并安装版本 {version}。",
@@ -4047,7 +4046,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Could not read settings": "无法读取设置",
   "Still connecting": "仍在连接",
   "Your saved settings could not be loaded.": "无法加载已保存的设置。",
-  "T3 Code could not confirm this workspace.": "T3 Code 无法确认此工作区。",
+  "Nebula could not confirm this workspace.": "Nebula 无法确认此工作区。",
   Reload: "重新加载",
   "No actions configured.": "尚未配置操作。",
   "This project has no checkout on this machine.": "此项目在当前设备上没有检出目录。",
@@ -4631,7 +4630,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Loading earlier turns…": "正在加载更早的回合…",
   "User message": "用户消息",
   "Sent by automation": "由自动化发送",
-  "Sent by T3 Code": "由 T3 Code 发送",
+  "Sent by Nebula": "由 Nebula 发送",
   "Open sending thread": "打开发送方会话",
   "Sent by another agent": "由另一个智能体发送",
   You: "你",
@@ -4842,7 +4841,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Sign in": "去登录",
   "Don&apos;t show this again": "不再显示",
   "Enabling…": "正在启用…",
-  "T3 Code will download and install version": "T3 Code 将下载并安装版本",
+  "Nebula will download and install version": "Nebula 将下载并安装版本",
   "locally.": "（本地）。",
   "Reconnecting…": "正在重新连接…",
   "This context is no longer available. Remove it or attach it again.":
@@ -5094,7 +5093,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Profile:": "配置文件：",
   "Clear cookies": "清除 Cookie",
   "Clear cache": "清除缓存",
-  "Preview is only available in the T3 Code desktop app.": "预览仅在 T3 Code 桌面应用中可用。",
+  "Preview is only available in the Nebula desktop app.": "预览仅在 Nebula 桌面应用中可用。",
   "Pair this client again with preview access to control browser previews.":
     "请重新配对此客户端并授予预览权限，才能控制浏览器预览。",
   "This file can&rsquo;t be shown here": "此文件无法在这里显示",
@@ -5119,7 +5118,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Unable to capture screenshot": "无法截取屏幕",
   "Could not capture the picked element": "无法捕获所选元素",
   "The annotation was kept without the screenshot.": "标注已保留，但没有截图。",
-  "This tab is open in the T3 Code desktop app.": "此标签页在 T3 Code 桌面应用中打开。",
+  "This tab is open in the Nebula desktop app.": "此标签页在 Nebula 桌面应用中打开。",
   "Recording preview": "录制预览",
   "Open in right panel": "在右侧面板中打开",
   "Press a shortcut. Use": "按下快捷键。使用",
@@ -5132,12 +5131,12 @@ export const zhCN: Readonly<Record<string, string>> = {
   "It opens as a draft. Nothing runs until you press Send.":
     "它会作为草稿打开。按下发送之前不会运行。",
   "This prompt had hidden characters, it may be malicious": "此提示含有隐藏字符，可能是恶意内容",
-  "T3 Code removed": "T3 Code 已移除",
+  "Nebula removed": "Nebula 已移除",
   "hidden character": "个隐藏字符",
   "Open in app": "在应用中打开",
   "Open in desktop app": "在桌面应用中打开",
   "Continue here": "在此继续",
-  "Get T3 Code": "获取 T3 Code",
+  "Get Nebula": "获取 Nebula",
   "Remember my choice": "记住我的选择",
   "Opening the link...": "正在打开链接…",
   "This link is open": "此链接已打开",
@@ -5396,17 +5395,17 @@ export const zhCN: Readonly<Record<string, string>> = {
   "is open, so its cookies can&rsquo;t be read yet. Quit it, then continue.":
     "正打开着，因此还不能读取其 Cookie。请退出它，然后继续。",
   "I&rsquo;ve quit it": "我已退出",
-  "Let T3 Code read": "允许 T3 Code 读取",
+  "Let Nebula read": "允许 Nebula 读取",
   "&rsquo;s cookies": "的 Cookie",
   "To import cookies from": "要从以下来源导入 Cookie：",
   // oxlint-disable-next-line t3code/no-em-dash-copy -- Exact upstream strings are translation lookup keys.
   ", T3 Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import — you can revoke it again once the import is done.":
     "，T3 Code 需要完全磁盘访问权限。请在系统设置中开启，然后返回完成导入，导入完成后可以再次关闭。",
   "Full Disk Access": "完全磁盘访问权限",
-  "Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.":
-    "仍需要访问权限。若刚刚允许，请退出并重新打开 T3 Code，然后重试导入。",
-  "If access doesn't update after you allow it, quit and reopen T3 Code, then retry the import.":
-    "若允许后访问权限没有更新，请退出并重新打开 T3 Code，然后重试导入。",
+  "Access is still required. Quit and reopen Nebula if you just allowed it, then retry the import.":
+    "仍需要访问权限。若刚刚允许，请退出并重新打开 Nebula，然后重试导入。",
+  "If access doesn't update after you allow it, quit and reopen Nebula, then retry the import.":
+    "若允许后访问权限没有更新，请退出并重新打开 Nebula，然后重试导入。",
   "Choose which cookies to import for": "选择要为以下对象导入哪些 Cookie：",
   "Checking Full Disk Access.": "正在检查完全磁盘访问权限。",
   "Checking access…": "正在检查访问权限…",
@@ -5432,10 +5431,10 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Review changes": "查看更改",
   "Update T3 Code to finish setting up your shortcut.": "请更新 T3 Code，以完成快捷键设置。",
   "Connecting to your desktop…": "正在连接你的桌面…",
-  "Restart T3 Code to finish connecting your shortcut.": "请重启 T3 Code，以完成快捷键连接。",
+  "Restart Nebula to finish connecting your shortcut.": "请重启 Nebula，以完成快捷键连接。",
   Troubleshooting: "故障排除",
   "Settings file": "设置文件",
-  "T3 Code also reads any files included by this file.": "T3 Code 也会读取此文件包含的所有文件。",
+  "Nebula also reads any files included by this file.": "Nebula 也会读取此文件包含的所有文件。",
   "Linked to": "已链接到",
   "Choose a different file…": "选择其他文件…",
   "Remove shortcut…": "移除快捷键…",
@@ -5452,8 +5451,8 @@ export const zhCN: Readonly<Record<string, string>> = {
     "把此绑定添加到 Hyprland 配置，然后保存。",
   "Change the keys if needed.": "需要的话可以改键。",
   "Copy shortcut": "复制快捷键",
-  "Turn capture off in T3 Code to stop it. Remove the shortcut from":
-    "在 T3 Code 中关闭捕获即可停止。请从",
+  "Turn capture off in Nebula to stop it. Remove the shortcut from":
+    "在 Nebula 中关闭捕获即可停止。请从",
   "to free up the keys.": "中移除该快捷键以释放按键。",
   "I've added the shortcut": "我已添加快捷键",
   "Reconnect ChatGPT": "重新连接 ChatGPT",
@@ -5475,8 +5474,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Finishing sign-in...": "正在完成登录…",
   "Open ChatGPT sign-in": "打开 ChatGPT 登录",
   "Signing in...": "正在登录…",
-  "If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.":
-    "若登录没有回到 T3 Code，请粘贴最终 localhost 页面上的 URL。",
+  "If sign-in doesn't return to Nebula, paste the URL from the final localhost page.":
+    "若登录没有回到 Nebula，请粘贴最终 localhost 页面上的 URL。",
   "ChatGPT sign-in redirect URL": "ChatGPT 登录重定向 URL",
   "Paste the URL from the sign-in tab": "粘贴登录标签页中的 URL",
   "Try sign-in in your browser": "尝试在浏览器中登录",
@@ -5490,7 +5489,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Change account": "更改账户",
   "Could not read Codex setup status. Reconnect and try again.":
     "无法读取 Codex 设置状态。请重新连接后再试。",
-  "Selected by T3 Code.": "由 T3 Code 选择。",
+  "Selected by Nebula.": "由 Nebula 选择。",
   "Codex binary path": "Codex 二进制路径",
   "Could not read runtime path": "无法读取运行时路径",
   "Shared Codex config, sessions, and state.": "共享的 Codex 配置、会话和状态。",
@@ -5555,8 +5554,8 @@ export const zhCN: Readonly<Record<string, string>> = {
     "让所选 WSL 发行版与 Windows 一起运行。项目仍留在当前文件系统上。",
   "WSL backend couldn't start:": "WSL 后端无法启动：",
   "(default)": "（默认）",
-  "Run only the WSL backend. T3 Code restarts when this changes.":
-    "只运行 WSL 后端。更改后 T3 Code 会重启。",
+  "Run only the WSL backend. Nebula restarts when this changes.":
+    "只运行 WSL 后端。更改后 Nebula 会重启。",
   "This connection cannot view or change network exposure.": "此连接无法查看或更改网络暴露。",
   "Remote access is already configured. Change network exposure where the server starts.":
     "远程访问已经配置。请在服务器启动处更改网络暴露。",
@@ -5570,10 +5569,10 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Up to date": "已是最新",
   "This connection can create access links but cannot view authorized clients.":
     "此连接可以创建访问链接，但不能查看已授权的客户端。",
-  "Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart.":
-    "让其他设备通过网络连接到 T3 Code。配对设备以授予访问权限。T3 Code 将会重启。",
-  "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart.":
-    "通过本地网络连接的设备将会断开。现有隧道（如 T3 Connect 或 Tailscale HTTPS）会继续工作。T3 Code 将会重启。",
+  "Let your other devices connect to Nebula over the network. Pair devices to give them access. Nebula will restart.":
+    "让其他设备通过网络连接到 Nebula。配对设备以授予访问权限。Nebula 将会重启。",
+  "Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. Nebula will restart.":
+    "通过本地网络连接的设备将会断开。现有隧道（如 T3 Connect 或 Tailscale HTTPS）会继续工作。Nebula 将会重启。",
   "Applying…": "正在应用…",
   "No environment selected": "未选择环境",
   "Connect an environment to view its settings and access.": "连接环境后即可查看其设置和访问权限。",
@@ -5672,8 +5671,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "link target": "链接目标",
   "Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on GitHub or your git host.":
     "点击拉取请求链接会在 T3 Code 中打开。关闭后，拉取请求链接会像其他链接一样，在 GitHub 或你的 Git 托管上打开。",
-  "open pull requests in T3 Code": "在 T3 Code 中打开拉取请求",
-  "Open pull requests in T3 Code": "在 T3 Code 中打开拉取请求",
+  "open pull requests in Nebula": "在 Nebula 中打开拉取请求",
+  "Open pull requests in Nebula": "在 Nebula 中打开拉取请求",
   "Device settings not saved on all environments": "设备设置未在所有环境上保存",
   "Check versions": "检查版本",
   "Device hub": "设备中心",
@@ -5704,20 +5703,20 @@ export const zhCN: Readonly<Record<string, string>> = {
     "此连接可以查看快捷键，但不能更改。",
   "New threads in shared projects start on the machine with the most free CPU and memory, weighted by each machine's preference.":
     "共享项目中的新会话会在空闲 CPU 和内存最多的机器上启动，并按每台机器的偏好加权。",
-  "Run agents on this computer. Turn off to use T3 Code only with remote environments.":
-    "在这台计算机上运行智能体。关闭后，T3 Code 只使用远程环境。",
+  "Run agents on this computer. Turn off to use Nebula only with remote environments.":
+    "在这台计算机上运行智能体。关闭后，Nebula 只使用远程环境。",
   "Turned off. Agents only run in remote environments.": "已关闭。智能体只在远程环境中运行。",
   "Local environment": "本地环境",
   "Turn off local environment?": "关闭本地环境？",
   "Turn on local environment?": "打开本地环境？",
-  "T3 Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.":
-    "T3 Code 将重启，并且不再在这台计算机上运行服务器。这里正在运行的智能体和终端会停止，其他设备也将无法再连接到这台计算机。你的项目、历史和远程环境不受影响。",
-  "T3 Code will restart and start running a server on this computer again.":
-    "T3 Code 将重启，并再次在这台计算机上运行服务器。",
+  "Nebula will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.":
+    "Nebula 将重启，并且不再在这台计算机上运行服务器。这里正在运行的智能体和终端会停止，其他设备也将无法再连接到这台计算机。你的项目、历史和远程环境不受影响。",
+  "Nebula will restart and start running a server on this computer again.":
+    "Nebula 将重启，并再次在这台计算机上运行服务器。",
   "Restart and turn off": "重启并关闭",
   "Restart and turn on": "重启并打开",
-  "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.":
-    "会话完成、失败或需要输入或批准时发出系统提醒。仅当 T3 Code 在此设备上打开时生效。",
+  "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Nebula is open.":
+    "会话完成、失败或需要输入或批准时发出系统提醒。仅当 Nebula 在此设备上打开时生效。",
   "Thread notifications": "会话通知",
   "Project source": "项目来源",
   "Search open-source licenses": "搜索开源许可证",
@@ -6086,8 +6085,8 @@ export const zhCN: Readonly<Record<string, string>> = {
     "查看此环境上的进程、资源使用和日志。",
   "Inspect processes, resource use, and logs on one environment at a time.":
     "一次查看一个环境上的进程、资源使用和日志。",
-  "Notices for dependencies, assets, and optional tools used by T3 Code.":
-    "T3 Code 所用依赖、资源和可选工具的声明。",
+  "Notices for dependencies, assets, and optional tools used by Nebula.":
+    "Nebula 所用依赖、资源和可选工具的声明。",
   "View licenses": "查看许可证",
   Archived: "已归档",
   "· Created": "· 创建于",
@@ -6115,8 +6114,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Animate captured windows into your draft.": "把被捕获的窗口动画进你的草稿。",
   "Animate snapshots": "为快照加上动画",
   "Install the extension": "安装扩展",
-  "The T3 Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.":
-    "T3 Code 的 GNOME 扩展可以捕获其他窗口并带入草稿。安装后请退出登录一次。",
+  "The Nebula GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.":
+    "Nebula 的 GNOME 扩展可以捕获其他窗口并带入草稿。安装后请退出登录一次。",
   "Extension installed": "扩展已安装",
   "Save your work, then sign out and back in. Your setup will be waiting here.":
     "请保存工作，然后退出登录再登录。你的设置会留在这里。",
@@ -6126,15 +6125,15 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Open GNOME Extensions and turn on extensions, then check again.":
     "打开 GNOME Extensions 并打开扩展，然后再次检查。",
   "Enable the extension": "启用扩展",
-  "Enable T3 Code SnapShots to start capturing windows.": "启用 T3 Code SnapShots 以开始捕获窗口。",
+  "Enable Nebula SnapShots to start capturing windows.": "启用 Nebula SnapShots 以开始捕获窗口。",
   "Capture is ready": "捕获已就绪",
   "Next, choose your shortcut.": "接下来，选择你的快捷键。",
   "Automatic capture isn't available": "自动捕获不可用",
   "Use Take snapshot from the command palette to choose a window.":
     "请从命令面板使用「拍摄快照」来选择窗口。",
   "Couldn't set up the extension": "无法设置扩展",
-  "Check T3 Code SnapShots in GNOME Extensions, then try again.":
-    "请在 GNOME Extensions 中检查 T3 Code SnapShots，然后重试。",
+  "Check Nebula SnapShots in GNOME Extensions, then try again.":
+    "请在 GNOME Extensions 中检查 Nebula SnapShots，然后重试。",
   "Let's try that again": "再试一次",
   "Couldn't check snapshots. Try again to continue.": "无法检查快照。请重试以继续。",
   "Check capture access": "检查捕获访问权限",
@@ -6142,8 +6141,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Let's fix capture access": "我们来修复捕获访问权限",
   "Try reinstalling the capture helper, then check again.":
     "请尝试重新安装捕获助手，然后再次检查。",
-  "T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.":
-    "T3 Code 的捕获助手可以捕获其他应用并返回草稿。它随 T3 Code 一起提供。",
+  "Nebula's capture helper lets you capture other apps and return to your draft. It's included with Nebula.":
+    "Nebula 的捕获助手可以捕获其他应用并返回草稿。它随 Nebula 一起提供。",
   "Choose a window each time": "每次选择一个窗口",
   "Your desktop doesn't support automatic capture. You'll choose the window to capture instead.":
     "你的桌面不支持自动捕获。你将改为选择要捕获的窗口。",
@@ -6155,7 +6154,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Capture needs attention. Go back to check access.": "捕获需要处理。请返回检查访问权限。",
   "Couldn't finish this step. Try again or check Advanced for help.":
     "无法完成此步骤。请重试，或查看高级选项中的帮助。",
-  "Included with T3 Code. No download needed.": "随 T3 Code 提供。无需下载。",
+  "Included with Nebula. No download needed.": "随 Nebula 提供。无需下载。",
   "Disable extension": "禁用扩展",
   "Remove capture helper": "移除捕获助手",
   "Update helper": "更新助手",
@@ -6411,8 +6410,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   TypeScript: "TypeScript",
   Vue: "Vue",
   Zig: "Zig",
-  "T3 Code Desktop": "T3 Code 桌面版",
-  "T3 Code Web": "T3 Code 网页版",
+  "Nebula Desktop": "Nebula 桌面版",
+  "Nebula Web": "Nebula 网页版",
   "Open with": "打开方式",
   "Failed to remove project": "移除项目失败",
   "Model preferences not saved": "模型偏好未保存",
@@ -6483,8 +6482,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "PR link copied": "拉取请求链接已复制",
   "Failed to copy PR link": "复制拉取请求链接失败",
   "Preview is desktop-only": "预览仅限桌面端",
-  "Open T3 Code in the desktop app to use the in-app preview.":
-    "请在桌面应用中打开 T3 Code 以使用应用内预览。",
+  "Open Nebula in the desktop app to use the in-app preview.":
+    "请在桌面应用中打开 Nebula 以使用应用内预览。",
   "Connect an environment to set up its providers.": "连接环境后才能设置其模型通道。",
   "environment-data:agent-sessions:scan": "environment-data:agent-sessions:scan",
   "environment-data:agent-sessions:import": "environment-data:agent-sessions:import",
@@ -6952,12 +6951,12 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Prompt is {0} {1} over the {2}-character limit. Shorten or split it before sending.":
     "输入超过 {2} 字符上限，多出 {0} {1}。请缩短或拆分后发送。",
   "This install is using the correct architecture.": "当前安装版本与设备架构匹配。",
-  "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.":
-    "此 Mac 使用 Apple Silicon，但 T3 Code 正通过 Rosetta 运行 Intel 版本。下载更新可切换到原生 Apple Silicon 版本。",
-  "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.":
-    "此 Mac 使用 Apple Silicon，但 T3 Code 正通过 Rosetta 运行 Intel 版本。重新启动以安装已下载的 Apple Silicon 版本。",
-  "This Mac has Apple Silicon, but T3 Code is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.":
-    "此 Mac 使用 Apple Silicon，但 T3 Code 正通过 Rosetta 运行 Intel 版本。下次应用更新将切换到原生 Apple Silicon 版本。",
+  "This Mac has Apple Silicon, but Nebula is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.":
+    "此 Mac 使用 Apple Silicon，但 Nebula 正通过 Rosetta 运行 Intel 版本。下载更新可切换到原生 Apple Silicon 版本。",
+  "This Mac has Apple Silicon, but Nebula is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.":
+    "此 Mac 使用 Apple Silicon，但 Nebula 正通过 Rosetta 运行 Intel 版本。重新启动以安装已下载的 Apple Silicon 版本。",
+  "This Mac has Apple Silicon, but Nebula is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.":
+    "此 Mac 使用 Apple Silicon，但 Nebula 正通过 Rosetta 运行 Intel 版本。下次应用更新将切换到原生 Apple Silicon 版本。",
   "Update {0} did not apply. Click to retry.": "更新 {0} 未生效，点击重试。",
   "Update {0} ready to download": "更新 {0} 已可下载",
   "Downloading update{0}": "正在下载更新{0}",
@@ -7109,8 +7108,8 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Search engine": "搜索引擎",
   "Custom search URL": "自定义搜索网址",
   "Use %s where the search terms go.": "用 %s 标记搜索词的位置。",
-  "Clicking a pull request link opens it in T3 Code. Turn off to open pull request links like any other link, on your git host.":
-    "点击拉取请求链接时在 T3 Code 内打开。关闭后，会像其他链接一样在代码托管平台打开。",
+  "Clicking a pull request link opens it in Nebula. Turn off to open pull request links like any other link, on your git host.":
+    "点击拉取请求链接时在 Nebula 内打开。关闭后，会像其他链接一样在代码托管平台打开。",
   "Open simulators and emulators in the Device panel. Hub:": "在设备面板中打开模拟器。设备中心：",
   "New agent sessions can open and drive these devices. agent-device:":
     "新智能体会话可以打开并操作这些设备。agent-device：",
@@ -7761,7 +7760,7 @@ export const zhCN: Readonly<Record<string, string>> = {
   "From your {providers} history": "来自 {providers} 的历史记录",
   "Review all {count}": "查看全部 {count} 项",
   "{count} of {total} selected": "已选 {count} 项，共 {total} 项",
-  "Use T3 Code on your phone": "在手机上使用 T3",
+  "Use Nebula on your phone": "在手机上使用 T3",
   "Scan with your phone to get the app.": "用手机扫码获取应用。",
   "T3 Code app for iPhone and Android": "T3 的 iPhone 和 Android 应用",
   "Checking T3 Connect…": "正在检查 T3 Connect…",

@@ -119,7 +119,8 @@ export function resolveDesktopAppBranding(input: {
     stageLabel,
     // Nebula custom build: shown in the menu bar, About panel and Hide/Quit items.
     // Only the visible name changes; app.setName (keychain, User-Agent) keeps the base name.
-    displayName: stageLabel === "Dev" ? `${APP_BASE_NAME} (${stageLabel})` : NEBULA_DISPLAY_NAME,
+    displayName:
+      stageLabel === "Dev" ? `${NEBULA_DISPLAY_NAME} (${stageLabel})` : NEBULA_DISPLAY_NAME,
   };
 }
 

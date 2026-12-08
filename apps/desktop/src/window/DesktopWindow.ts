@@ -1337,11 +1337,14 @@ export const make = Effect.gen(function* () {
         const choice = yield* dialog.value
           .showMessageBox({
             type: "warning",
-            title: "Drafts are not saved",
-            message: "Quit without saving draft changes?",
-            detail:
-              "Keep T3 Code open to retry saving or export drafts from the composer. Quitting now can lose unsaved input and attachments.",
-            buttons: ["Keep T3 Code open", "Quit without saving"],
+            title: m(msg("Drafts are not saved")),
+            message: m(msg("Quit without saving draft changes?")),
+            detail: m(
+              msg(
+                "Keep Nebula open to retry saving or export drafts from the composer. Quitting now can lose unsaved input and attachments.",
+              ),
+            ),
+            buttons: [m(msg("Keep Nebula open")), m(msg("Quit without saving"))],
             defaultId: 0,
             cancelId: 0,
             noLink: true,

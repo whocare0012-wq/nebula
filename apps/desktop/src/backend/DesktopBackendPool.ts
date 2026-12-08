@@ -232,7 +232,7 @@ export const layer = Layer.effect(
           );
           yield* electronDialog.showErrorBox(
             m(msg("WSL backend is still unavailable")),
-            `${reason}\n\n${m(msg("T3 Code will use the Windows backend for this launch and retry WSL the next time the app starts."))}`,
+            `${reason}\n\n${m(msg("Nebula will use the Windows backend for this launch and retry WSL the next time the app starts."))}`,
           );
           yield* appSettings.applyWslWindowsFallbackInMemory;
           return true;
@@ -243,7 +243,7 @@ export const layer = Layer.effect(
         });
         yield* electronDialog.showErrorBox(
           m(msg("WSL backend couldn't start")),
-          `${reason}\n\n${m(msg("Falling back to the Windows backend so T3 Code can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed."))}`,
+          `${reason}\n\n${m(msg("Falling back to the Windows backend so Nebula can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed."))}`,
         );
         // Clear wslOnly too so enabling WSL cannot restore a failed mode.
         // Keep the in-memory fallback if persistence fails.
@@ -300,8 +300,8 @@ export const layer = Layer.effect(
       onRestartExhausted: Effect.fn("desktop.backendPool.onRestartExhausted")(function* () {
         yield* desktopWindow.ensureMain.pipe(Effect.ignore);
         yield* electronDialog.showErrorBox(
-          "T3 Code backend stopped",
-          "The local backend failed repeatedly. Automatic retries have stopped. Your saved conversations have not been deleted. Restart T3 Code to retry; if it happens again, check the desktop backend log.",
+          "Nebula backend stopped",
+          "The local backend failed repeatedly. Automatic retries have stopped. Your saved conversations have not been deleted. Restart Nebula to retry; if it happens again, check the desktop backend log.",
         );
       }),
       onStateDirOwned: () =>

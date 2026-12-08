@@ -141,7 +141,7 @@ export const layer = Layer.effect(
             Ref.set(
               preflightErrorRef,
               Option.some(
-                "The WSL backend failed repeatedly. Automatic retries have stopped. Restart T3 Code or reconnect WSL to retry.",
+                "The WSL backend failed repeatedly. Automatic retries have stopped. Restart Nebula or reconnect WSL to retry.",
               ),
             ),
         })

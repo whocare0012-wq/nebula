@@ -42,6 +42,7 @@ import * as DesktopState from "../app/DesktopState.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as ElectronMenu from "../electron/ElectronMenu.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
@@ -82,6 +83,7 @@ function makeFakeBrowserWindow() {
       },
     },
     copyImageAt: vi.fn(),
+    executeJavaScript: vi.fn(() => Promise.resolve(true)),
     focus: vi.fn(),
     isDestroyed: vi.fn(() => false),
     getURL: vi.fn(() => "t3code-dev://app/"),
@@ -144,6 +146,7 @@ function makeFakeBrowserWindow() {
 
   return {
     window: window as unknown as Electron.BrowserWindow,
+    executeJavaScript: webContents.executeJavaScript,
     getBounds: window.getBounds,
     getNormalBounds: window.getNormalBounds,
     isDestroyed: window.isDestroyed,
@@ -504,6 +507,36 @@ const captureOne = DesktopSnapShotId.make("11111111-1111-4111-8111-111111111111"
 const captureTwo = DesktopSnapShotId.make("22222222-2222-4222-8222-222222222222");
 
 describe("DesktopWindow", () => {
+  it.effect("uses Nebula in the unsaved draft warning and keeps the window open on cancel", () =>
+    Effect.gen(function* () {
+      const fake = makeFakeBrowserWindow();
+      fake.executeJavaScript.mockResolvedValue(false);
+      const mainWindow = yield* Ref.make(Option.some(fake.window));
+      const createCount = yield* Ref.make(0);
+      const showMessageBox = vi.fn((_options: Electron.MessageBoxOptions) =>
+        Effect.succeed({ response: 0, checkboxChecked: false }),
+      );
+
+      const confirmed = yield* Effect.gen(function* () {
+        const desktopWindow = yield* DesktopWindow.DesktopWindow;
+        return yield* desktopWindow.prepareForShutdown;
+      }).pipe(
+        Effect.provide([
+          layerTest({ window: fake.window, mainWindow, createCount, platform: "win32" }),
+          Layer.mock(ElectronDialog.ElectronDialog)({ showMessageBox }),
+        ]),
+      );
+
+      assert.isFalse(confirmed);
+      assert.deepEqual(showMessageBox.mock.calls[0]?.[0].buttons, [
+        "Keep Nebula open",
+        "Quit without saving",
+      ]);
+      assert.include(showMessageBox.mock.calls[0]?.[0].detail ?? "", "Keep Nebula open");
+      assert.isEmpty(fake.loadURL.mock.calls);
+    }),
+  );
+
   it("restores bounds only when the window fits within a connected display", () => {
     const persistedBounds = { x: 2040, y: 80, width: 1320, height: 880 };
     const displays = [
