@@ -29,3 +29,11 @@ export function sourceIdFromUrl(
   }
   return UsageLimitSourceId.make(id);
 }
+
+/** Comma- or space-separated Sub2API account IDs; null when any entry is not a positive integer. */
+export function parseAccountIds(text: string): ReadonlyArray<number> | null {
+  const parts = text.split(/[\s,，]+/).filter(Boolean);
+  const ids = parts.map(Number);
+  if (ids.some((id) => !Number.isSafeInteger(id) || id < 1)) return null;
+  return [...new Set(ids)];
+}

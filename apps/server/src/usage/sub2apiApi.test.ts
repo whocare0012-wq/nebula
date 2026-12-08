@@ -66,6 +66,20 @@ describe("Sub2API admin usage", () => {
     }),
   );
 
+  it.effect("reads configured account IDs without listing accounts", () =>
+    Effect.gen(function* () {
+      const test = fixture({ five_hour: { utilization: 5, resets_at: "2099-01-01T05:00:00Z" } });
+      const accounts = yield* (yield* test.api).readAccounts(hub, [1, 4]);
+
+      expect(test.requests.map((request) => new URL(request.url).pathname)).toEqual([
+        "/api/v1/admin/accounts/1/usage",
+        "/api/v1/admin/accounts/4/usage",
+      ]);
+      expect(accounts.map((account) => account.id)).toEqual(["account-1", "account-4"]);
+      expect(accounts[0]?.usageLimits.windows.map((window) => window.usedPercent)).toEqual([5]);
+    }),
+  );
+
   it.effect("reads what the Claude Code key spent, sending it only to the relay", () =>
     Effect.gen(function* () {
       const seen: Array<{ readonly url: string; readonly auth: string | undefined }> = [];

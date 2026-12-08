@@ -2,7 +2,7 @@ import { DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@t3tools/contracts
 import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
 import { describe, expect, it } from "vite-plus/test";
 
-import { sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
+import { parseAccountIds, sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
 
 describe("adding usage limit sources", () => {
   it.each([
@@ -57,5 +57,18 @@ describe("adding usage limit sources", () => {
         enabled: true,
       },
     ]);
+  });
+});
+
+describe("parseAccountIds", () => {
+  it("reads comma- or space-separated positive IDs once each", () => {
+    expect(parseAccountIds("1, 2，3 2")).toEqual([1, 2, 3]);
+    expect(parseAccountIds("  ")).toEqual([]);
+  });
+
+  it("rejects anything that is not a positive integer", () => {
+    expect(parseAccountIds("1, a")).toBeNull();
+    expect(parseAccountIds("0")).toBeNull();
+    expect(parseAccountIds("1.5")).toBeNull();
   });
 });

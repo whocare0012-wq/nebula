@@ -194,7 +194,16 @@ export const makeSub2apiApi = Effect.gen(function* () {
 
   const readAccounts = Effect.fn("Sub2apiApi.readAccounts")(function* (
     hub: CliproxyHub,
+    accountIds: ReadonlyArray<number> = [],
   ): Effect.fn.Return<ReadonlyArray<UsageLimitSourceAccount>, UsageLimitSourceError> {
+    // Scoped admin keys may read one account's usage without the right to list accounts.
+    if (accountIds.length > 0) {
+      return yield* Effect.forEach(
+        accountIds,
+        (id) => readAccount(hub, { id, platform: "anthropic" }),
+        { concurrency: 4 },
+      );
+    }
     const page = yield* admin(hub, "accounts?platform=anthropic&lite=true&page_size=1000").pipe(
       Effect.flatMap(decodeAccountPage),
       Effect.mapError((error) =>

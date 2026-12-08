@@ -214,7 +214,7 @@ export const make = Effect.gen(function* () {
       managementKey.length === 0
         ? Effect.fail(new UsageLimitSourceError({ detail: missingManagementKey(config) }))
         : config.kind === "sub2api"
-          ? sub2api.readAccounts(hub)
+          ? sub2api.readAccounts(hub, config.accountIds)
           : api.readAccounts(hub);
     const [accounts, wallet] = yield* Effect.all(
       [

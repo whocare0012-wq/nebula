@@ -1,10 +1,10 @@
 import { uiText } from "~/i18n";
 import { Switch } from "../ui/switch";
 
-import type { EnvironmentId, UnifiedSettings } from "@t3tools/contracts";
+import type { EnvironmentId, UnifiedSettings, UsageLimitSourceConfig } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { useServerConfigs } from "../../state/entities";
@@ -18,7 +18,17 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
+import {
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "../ui/dialog";
+import { Input } from "../ui/input";
 import { AddUsageLimitSourceDialog } from "./AddUsageLimitSourceDialog";
+import { parseAccountIds } from "./AddUsageLimitSourceDialog.logic";
 import { useSearchableSetting } from "./settingsSearch";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
@@ -102,14 +112,32 @@ export function UsageProviderSettings({
                   <span className="break-all">
                     {source.enabled ? kindLabel : gt("{name} · Disabled", { name: kindLabel })}
                     {label !== source.url ? ` · ${source.url}` : ""}
+                    {source.accountIds?.length
+                      ? ` · ${uiText("Account IDs")} ${source.accountIds.join(", ")}`
+                      : ""}
                   </span>
                 }
                 control={
                   !readOnly ? (
-                    <RemoveUsageProviderButton
-                      label={label}
-                      onConfirm={() => updateSettings({ usageLimitSources: { [id]: null } })}
-                    />
+                    <div className="flex gap-1">
+                      {source.kind === "sub2api" ? (
+                        <EditAccountIdsButton
+                          source={source}
+                          onSave={(accountIds) => {
+                            const { accountIds: _previous, ...rest } = source;
+                            updateSettings({
+                              usageLimitSources: {
+                                [id]: accountIds.length > 0 ? { ...rest, accountIds } : rest,
+                              },
+                            });
+                          }}
+                        />
+                      ) : null}
+                      <RemoveUsageProviderButton
+                        label={label}
+                        onConfirm={() => updateSettings({ usageLimitSources: { [id]: null } })}
+                      />
+                    </div>
                   ) : null
                 }
               />
@@ -129,6 +157,76 @@ export function UsageProviderSettings({
           sources={sources}
         />
       ) : null}
+    </>
+  );
+}
+
+/** The saved key travels back as its redaction marker, so the server keeps the stored secret. */
+function EditAccountIdsButton({
+  source,
+  onSave,
+}: {
+  readonly source: UsageLimitSourceConfig;
+  readonly onSave: (accountIds: ReadonlyArray<number>) => void;
+}) {
+  const formId = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const accountIds = draft === null ? null : parseAccountIds(draft);
+  return (
+    <>
+      <Button
+        size="xs"
+        variant="ghost"
+        onClick={() => setDraft(source.accountIds?.join(", ") ?? "")}
+      >
+        {uiText("Account IDs")}
+      </Button>
+      <Dialog
+        open={draft !== null}
+        onOpenChange={(open) => {
+          if (!open) setDraft(null);
+        }}
+      >
+        <DialogPopup className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{uiText("Account IDs")}</DialogTitle>
+          </DialogHeader>
+          <DialogPanel>
+            <form
+              id={formId}
+              className="grid gap-1.5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!accountIds) return;
+                onSave(accountIds);
+                setDraft(null);
+              }}
+            >
+              <Input
+                aria-label={uiText("Account IDs")}
+                placeholder="1, 2"
+                value={draft ?? ""}
+                aria-invalid={accountIds === null || undefined}
+                onChange={(event) => setDraft(event.target.value)}
+                autoFocus
+              />
+              <p className="text-xs text-muted-foreground">
+                {uiText(
+                  "For an admin key that can read account usage but not list accounts. Leave empty to read every Claude account.",
+                )}
+              </p>
+            </form>
+          </DialogPanel>
+          <DialogFooter variant="bare">
+            <Button variant="outline" onClick={() => setDraft(null)}>
+              <T>Cancel</T>
+            </Button>
+            <Button type="submit" form={formId} disabled={!accountIds}>
+              <T>Save</T>
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
     </>
   );
 }

@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
+import { parseAccountIds, sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Label } from "../ui/label";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -54,12 +54,15 @@ export function AddUsageLimitSourceDialog({
   const secretSources = useSecretSources(environmentId);
   const [keyDraft, setKeyDraft] = useState<string | SecretReference>("");
   const [keyValid, setKeyValid] = useState(true);
+  const [accountIdsText, setAccountIdsText] = useState("");
+  const accountIds = sub2api ? parseAccountIds(accountIdsText) : [];
   const managementKey = typeof keyDraft === "string" ? keyDraft.trim() : keyDraft;
   const trimmedUrl = url.trim();
   const http = kind === "http";
   const endpoint = URL.parse(trimmedUrl);
   const canSave =
     keyValid &&
+    accountIds !== null &&
     (http
       ? endpoint !== null &&
         /^https?:$/.test(endpoint.protocol) &&
@@ -73,6 +76,7 @@ export function AddUsageLimitSourceDialog({
     setUrl("");
     setKeyDraft("");
     setKeyValid(true);
+    setAccountIdsText("");
   };
 
   const save = () => {
@@ -86,6 +90,7 @@ export function AddUsageLimitSourceDialog({
           url: trimmedUrl,
           managementKey,
           enabled: true,
+          ...(accountIds && accountIds.length > 0 ? { accountIds } : {}),
         },
       },
     });
@@ -196,6 +201,23 @@ export function AddUsageLimitSourceDialog({
                 </p>
               ) : null}
             </div>
+            {sub2api ? (
+              <div className="grid gap-1.5">
+                <Label htmlFor="usage-source-account-ids">{uiText("Account IDs (optional)")}</Label>
+                <Input
+                  id="usage-source-account-ids"
+                  placeholder="1, 2"
+                  value={accountIdsText}
+                  aria-invalid={accountIds === null || undefined}
+                  onChange={(event) => setAccountIdsText(event.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {uiText(
+                    "For an admin key that can read account usage but not list accounts. Leave empty to read every Claude account.",
+                  )}
+                </p>
+              </div>
+            ) : null}
             <div className="grid gap-1.5">
               <Label htmlFor="usage-source-label">
                 <T>Label (optional)</T>

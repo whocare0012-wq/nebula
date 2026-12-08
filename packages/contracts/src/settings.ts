@@ -18,6 +18,7 @@ import {
   ForwardCompatibleNullable,
   ForwardCompatibleOptional,
   OmittedWhenNull,
+  PositiveInt,
   ProjectId,
   ThreadId,
   TrimmedNonEmptyString,
@@ -1089,6 +1090,8 @@ export const UsageLimitSourceConfig = Schema.Struct({
     secretSetting,
   ),
   enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  /** Sub2API account IDs to read directly, for admin keys that cannot list accounts. */
+  accountIds: Schema.optional(Schema.Array(PositiveInt)),
 });
 export type UsageLimitSourceConfig = typeof UsageLimitSourceConfig.Type;
 

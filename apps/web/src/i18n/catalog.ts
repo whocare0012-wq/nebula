@@ -8146,6 +8146,10 @@ export const zhCN: Readonly<Record<string, string>> = {
   "Admin API key": "管理员 API Key",
   "In the Sub2API admin panel, open Settings and copy the admin API key. It reads the 5-hour and weekly usage of the Claude accounts the relay uses.":
     "在 Sub2API 管理后台的「设置」里复制管理员 API Key。它会读取中转站所用 Claude 账号的 5 小时和每周用量。",
+  "Account IDs": "账号 ID",
+  "Account IDs (optional)": "账号 ID（可选）",
+  "For an admin key that can read account usage but not list accounts. Leave empty to read every Claude account.":
+    "用于能读取账号用量、但没有账号列表权限的管理密钥。留空则读取所有 Claude 账号。",
   "Show in File Explorer": "在文件资源管理器中显示",
   "Show {name} in File Explorer": "在文件资源管理器中显示 {name}",
   "Couldn’t show the file in File Explorer": "无法在文件资源管理器中显示此文件",
