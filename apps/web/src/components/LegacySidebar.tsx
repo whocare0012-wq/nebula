@@ -124,7 +124,7 @@ import {
   readThreadShell,
   readProjects,
   useProjects,
-  useThreadShells,
+  useQuietThreadShells,
   waitForProjectRemoval,
 } from "../state/entities";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -399,6 +399,22 @@ function projectExpansionPreferenceKeys(project: SidebarProjectSnapshot): string
     ...project.memberProjects.map((member) => member.physicalProjectKey),
     ...project.memberProjects.map((member) => legacyProjectCwdPreferenceKey(member.workspaceRoot)),
   ];
+}
+function resolveProjectThreadDisplay(
+  project: SidebarProjectSnapshot,
+  projectExpandedById: Readonly<Record<string, boolean>>,
+  activeThreadKey: string | null,
+): "expanded" | "collapsed" | "active-only" {
+  if (isProjectFirst(project)) {
+    const defaultExpanded =
+      isTimeBucketProjectKey(project.projectKey) ||
+      (activeThreadKey !== null && project.providerThreadKeys?.has(activeThreadKey) === true);
+    return (projectExpandedById[project.projectKey] ?? defaultExpanded) ? "expanded" : "collapsed";
+  }
+  const expanded = project.providerLabel
+    ? projectExpandedById[project.projectKey] === true
+    : resolveProjectExpanded(projectExpandedById, projectExpansionPreferenceKeys(project));
+  return expanded ? "expanded" : "active-only";
 }
 function projectGroupingModeDescription(mode: SidebarProjectGroupingMode): string {
   switch (mode) {
@@ -1584,12 +1600,10 @@ const SidebarProjectItem = memo(function SidebarProjectItem(props: SidebarProjec
           ),
         ))();
   const projectPreferenceKeys = (() => projectExpansionPreferenceKeys(project))();
-  const projectExpanded = useUiStateStore((state) =>
-    project.providerLabel
-      ? (state.projectExpandedById[project.projectKey] ??
-        isTimeBucketProjectKey(project.projectKey))
-      : resolveProjectExpanded(state.projectExpandedById, projectPreferenceKeys),
+  const projectThreadDisplay = useUiStateStore((state) =>
+    resolveProjectThreadDisplay(project, state.projectExpandedById, activeRouteThreadKey),
   );
+  const projectExpanded = projectThreadDisplay === "expanded";
   const threadLastVisitedAts = useUiStateStore(
     useShallow((state) =>
       projectThreads.map(
@@ -1704,7 +1718,7 @@ const SidebarProjectItem = memo(function SidebarProjectItem(props: SidebarProjec
       : activeRouteThreadKey;
   const pinnedCollapsedThread = (() => {
     const activeThreadKey = activeRootThreadKey ?? undefined;
-    if (!activeThreadKey || projectExpanded) {
+    if (!activeThreadKey || projectThreadDisplay !== "active-only") {
       return null;
     }
     return (
@@ -2745,6 +2759,7 @@ const SidebarProjectItem = memo(function SidebarProjectItem(props: SidebarProjec
             className={isManualProjectSorting ? "cursor-grab active:cursor-grabbing" : undefined}
             {...(isManualProjectSorting && dragHandleProps ? dragHandleProps.attributes : {})}
             {...(isManualProjectSorting && dragHandleProps ? dragHandleProps.listeners : {})}
+            aria-expanded={projectExpanded}
             onPointerDownCapture={handleProjectButtonPointerDownCapture}
             onClick={handleProjectButtonClick}
             onKeyDown={handleProjectButtonKeyDown}
@@ -4019,7 +4034,7 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
     categories,
     groups,
   } = useSidebarCategories();
-  const liveSidebarThreads = useThreadShells();
+  const liveSidebarThreads = useQuietThreadShells({ includeHidden: true });
   const archiveEnvironmentIds = (() => [
     ...new Set(liveSidebarThreads.map((thread) => thread.environmentId)),
   ])();
@@ -4436,6 +4451,12 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
         )
       )
         return [];
+      const projectThreadDisplay = resolveProjectThreadDisplay(
+        project,
+        projectExpandedById,
+        routeThreadKey,
+      );
+      if (projectThreadDisplay === "collapsed") return [];
       const projectThreads = prioritizeUserThreads(
         sortThreads(
           (project.providerThreadKeys
@@ -4450,21 +4471,12 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
           sidebarThreadSortOrder,
         ).filter((thread) => !subtaskTree.parentByKey.has(subtaskThreadKey(thread))),
       );
-      const projectExpanded = project.providerLabel
-        ? (projectExpandedById[project.projectKey] ?? isTimeBucketProjectKey(project.projectKey))
-        : resolveProjectExpanded(projectExpandedById, projectExpansionPreferenceKeys(project));
       const activeThreadKey = routeThreadKey ?? undefined;
-      const pinnedCollapsedThread =
-        !projectExpanded && activeThreadKey
-          ? (projectThreads.find(
-              (thread) =>
-                scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)) ===
-                activeThreadKey,
-            ) ?? null)
-          : null;
-      const shouldShowThreadPanel = projectExpanded || pinnedCollapsedThread !== null;
-      if (!shouldShowThreadPanel) {
-        return [];
+      if (projectThreadDisplay === "active-only") {
+        return activeThreadKey &&
+          projectThreads.some((thread) => subtaskThreadKey(thread) === activeThreadKey)
+          ? [activeThreadKey]
+          : [];
       }
       const isThreadListExpanded = expandedThreadListsByProject.has(project.projectKey);
       const hasOverflowingThreads = projectThreads.some(
@@ -4481,8 +4493,7 @@ export default function LegacySidebar(props: { routeReveal: SidebarRouteReveal }
               acknowledgedErrors,
               routeThreadKey,
             );
-      const renderedThreads = pinnedCollapsedThread ? [pinnedCollapsedThread] : previewThreads;
-      return renderedThreads.map((thread) =>
+      return previewThreads.map((thread) =>
         scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
       );
     }))();

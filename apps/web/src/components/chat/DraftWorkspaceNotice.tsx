@@ -30,7 +30,7 @@ import {
 } from "../../composerDraftStore";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { useClientSettings } from "../../hooks/useSettings";
-import { useProjects, useThreadShells } from "../../state/entities";
+import { useProjects, useQuietThreadShells } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import {
   carryDraftCategory,
@@ -65,7 +65,7 @@ export function DraftWorkspaceNotice({
 }) {
   const uiText = useUiText();
   const projects = useProjects();
-  const threads = useThreadShells();
+  const threads = useQuietThreadShells({ includeHidden: true });
   const settings = useClientSettings(selectProjectGroupingSettings);
   const { environments } = useEnvironments();
   const { overrides, categories, groups } = useSidebarCategories();

@@ -171,9 +171,15 @@ export function useQuietThreadShell(ref: ScopedThreadRef | null): EnvironmentThr
   );
 }
 
-/** Every thread shell, held through streaming ticks; see quietThreadShellAtom. */
-export function useQuietThreadShells(): ReadonlyArray<EnvironmentThreadShell> {
-  return useAtomValue(environmentThreadShells.quietThreadShellsAtom);
+/** Thread shells held through streaming ticks; see quietThreadShellAtom. */
+export function useQuietThreadShells({
+  includeHidden = false,
+}: { readonly includeHidden?: boolean } = {}): ReadonlyArray<EnvironmentThreadShell> {
+  return useAtomValue(
+    includeHidden
+      ? environmentThreadShells.allQuietThreadShellsAtom
+      : environmentThreadShells.quietThreadShellsAtom,
+  );
 }
 
 export function useChildThreadInputs(ref: ScopedThreadRef | null) {

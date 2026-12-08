@@ -26,7 +26,10 @@ const environmentId = EnvironmentId.make("environment-v2");
 const remoteEnvironmentId = EnvironmentId.make("remote-environment-v2");
 const otherProjectId = ProjectId.make("other-project");
 
-function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environmentId]) {
+function makeHarness(
+  environmentIds: ReadonlyArray<EnvironmentId> = [environmentId],
+  hiddenTags: ReadonlyArray<string> | null = null,
+) {
   const snapshotAtom = Atom.family((_environmentId: EnvironmentId) =>
     Atom.make<OrchestrationV2ShellSnapshot | null>(v2ShellSnapshot),
   );
@@ -55,7 +58,7 @@ function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environment
     threads: createEnvironmentThreadShellAtoms({
       catalogValueAtom,
       snapshotAtom,
-      hiddenThreadTagsAtom: () => Atom.make(null),
+      hiddenThreadTagsAtom: () => Atom.make(hiddenTags),
     }),
   };
 }
@@ -680,8 +683,15 @@ describe("v2 thread shell lists", () => {
   });
 
   it("keeps the quiet shell list through streaming ticks", () => {
-    const harness = makeHarness();
+    const harness = makeHarness([environmentId], ["hidden"]);
     const runId = RunId.make("streaming-list-run");
+    const hiddenId = ThreadId.make("thread-hidden");
+    const hidden: OrchestrationV2ThreadShell = {
+      ...v2ThreadShell,
+      id: hiddenId,
+      lineage: { ...v2ThreadShell.lineage, rootThreadId: hiddenId },
+      tags: ["hidden"],
+    };
     const running: OrchestrationV2ThreadShell = {
       ...v2ThreadShell,
       latestRunId: runId,
@@ -694,21 +704,30 @@ describe("v2 thread shell lists", () => {
       harness.registry.set(harness.snapshotAtom(environmentId), {
         ...v2ShellSnapshot,
         snapshotSequence: sequence,
-        threads: [thread],
+        threads: [thread, hidden],
       });
     setThread(running, 1);
     const listAtom = harness.threads.quietThreadShellsAtom;
+    const allListAtom = harness.threads.allQuietThreadShellsAtom;
     const dispose = harness.registry.mount(listAtom);
+    const disposeAll = harness.registry.mount(allListAtom);
     try {
       const first = harness.registry.get(listAtom);
-      expect(first).toHaveLength(1);
+      const firstAll = harness.registry.get(allListAtom);
+      const firstLive = harness.registry.get(harness.threads.threadShellsAtom);
+      expect(first.map((thread) => thread.id)).toEqual([running.id]);
+      expect(firstAll.map((thread) => thread.id)).toEqual([running.id, hiddenId]);
       setThread({ ...running, updatedAt: DateTime.add(v2Now, { seconds: 1 }), itemCount: 4 }, 2);
+      expect(harness.registry.get(harness.threads.threadShellsAtom)).not.toBe(firstLive);
       expect(harness.registry.get(listAtom)).toBe(first);
+      expect(harness.registry.get(allListAtom)).toBe(firstAll);
 
       setThread({ ...running, title: "Renamed" }, 3);
       expect(harness.registry.get(listAtom)).not.toBe(first);
       expect(harness.registry.get(listAtom)[0]?.title).toBe("Renamed");
+      expect(harness.registry.get(allListAtom)[0]?.title).toBe("Renamed");
     } finally {
+      disposeAll();
       dispose();
       harness.registry.dispose();
     }

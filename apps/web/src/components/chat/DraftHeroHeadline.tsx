@@ -1,7 +1,7 @@
 import { useUiText } from "~/i18n/useUiText";
 
 import { useTaskBoard } from "~/taskBoard";
-import { useVisibleThreadShells } from "~/state/entities";
+import { useProjects, useQuietThreadShells } from "~/state/entities";
 import { recentProjectThreads, startThreadStatus } from "./stardustStartModel";
 import type { DraftId } from "~/composerDraftStore";
 import { composerDraftHasUserContent, useComposerDraftStore } from "~/composerDraftStore";
@@ -32,7 +32,6 @@ import {
   buildSidebarProjectPickerEntries,
   projectGroupsSpanEnvironments,
 } from "~/sidebarProjectGrouping";
-import { useProjects } from "~/state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -78,7 +77,7 @@ export function DraftHeroHeadline({
     const hour = new Date().getHours();
     return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   });
-  const threads = useVisibleThreadShells();
+  const threads = useQuietThreadShells();
   const boards = useTaskBoard((state) => state.data?.tasks);
   const hasContinuation = recentProjectThreads(threads, activeProjectRef).some(
     (thread) => startThreadStatus(thread, boards ?? []) !== null,

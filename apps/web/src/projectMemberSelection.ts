@@ -44,6 +44,7 @@ export function defaultProjectMember<T extends Member>(
   threads: readonly Usage[],
   remembered: string | null,
 ): T | undefined {
+  if (members.length <= 1) return members[0];
   const saved = members.find((member) => member.physicalProjectKey === remembered);
   if (saved) return saved;
   const recent = recentProjectMembers(members, threads);
