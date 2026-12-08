@@ -236,6 +236,8 @@ it("opens a linked Linear issue from an inactive thread's sidebar badge", async 
   __setClientSettingsForTests({
     ...DEFAULT_CLIENT_SETTINGS,
     onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+    // Issue badges live in the standard sidebar rows; Nebula's default sidebar leaves them out.
+    legacySidebarEnabled: false,
   });
   await page.viewport(1400, 900);
   const router = getRouter(
@@ -286,6 +288,11 @@ it("opens a linked Linear issue from an inactive thread's sidebar badge", async 
   expect(router.history.location.pathname).toBe(`/${ENVIRONMENT_ID}/${linked.id}`);
   await expect.element(page.getByRole("heading", { name: liveTitle })).toBeVisible();
   await act(() => useRightPanelStore.getState().close(scopeThreadRef(ENVIRONMENT_ID, linked.id)));
+  // The details card opens on Artifacts; linked issues sit with the branch under Project.
+  await page
+    .getByRole("region", { name: "Thread details" })
+    .getByRole("button", { name: "Project", exact: true })
+    .click();
   await expect
     .element(
       page.getByRole("region", { name: "Thread details" }).getByRole("link", {
@@ -658,7 +665,7 @@ it("a file picked after the phone composer collapses still attaches", async () =
   const editor = page.getByTestId("composer-editor");
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
   await userEvent.click(editor);
-  await expect.element(page.getByRole("button", { name: "Attach files" })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Add attachment" })).toBeVisible();
   const input = document.querySelector<HTMLInputElement>(
     'form[data-chat-composer-form] input[type="file"]',
   );
@@ -666,7 +673,9 @@ it("a file picked after the phone composer collapses still attaches", async () =
 
   // Opening the native picker blurs the editor, which collapses the phone composer.
   (editor.element() as HTMLElement).blur();
-  await expect.element(page.getByRole("button", { name: "Attach files" })).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Add attachment" }))
+    .not.toBeInTheDocument();
   const files = new DataTransfer();
   files.items.add(new File([PNG], "picked.png", { type: "image/png" }));
   input!.files = files.files;
@@ -1288,6 +1297,13 @@ it("opening Settings without a page event closes the composer model picker and p
     .setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID), draftId, {
       threadId: ThreadId.make("thread-29219"),
     });
+  // The composer hides the permissions chip in full access.
+  useComposerDraftStore.getState().setRuntimeMode(draftId, "approval-required");
+  await page.viewport(1400, 900);
+  const style = document.createElement("style");
+  style.textContent = stylesheet;
+  document.head.append(style);
+  using _style = { [Symbol.dispose]: () => style.remove() };
 
   const router = getRouter(createMemoryHistory({ initialEntries: [`/draft/${draftId}`] }));
   await router.load();
@@ -1310,7 +1326,7 @@ it("opening Settings without a page event closes the composer model picker and p
   await act(() => router.navigate({ to: "/draft/$draftId", params: { draftId } }));
   await page.getByRole("button", { name: /^Permissions: / }).click();
   // The modal Settings dialog aria-hides everything outside it, so match text, not role.
-  const permissions = page.getByText("Allow commands and edits without prompts.").last();
+  const permissions = page.getByText("Ask before commands and file changes.").last();
   await expect.element(permissions).toBeVisible();
   await act(() => router.navigate({ to: "/settings" }));
   await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
